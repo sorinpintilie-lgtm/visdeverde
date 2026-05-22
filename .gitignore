@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Environment variables (secrets!)
+.env
+.env.local
+.env.*.local
+
+# Netlify local state and cache
+.netlify/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Build artifacts (if any)
+dist/
+build/
+
+# Leftover/unused
+vis-de-verde/
+deno.lock

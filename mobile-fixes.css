@@ -1,0 +1,536 @@
+/* Shared polish for all pages */
+
+.mobile-menu {
+  display: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cta-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--green-dark);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 18px;
+  white-space: nowrap;
+  border: 1px solid rgba(34,48,25,0.12);
+  background: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.cta-phone:hover {
+  color: var(--green-dark, #4f7f28);
+}
+
+.cta-phone svg {
+  color: currentColor;
+  flex: 0 0 auto;
+}
+
+.menu-toggle {
+  display: inline-flex !important;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 48, 25, 0.12);
+  background: #fff;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  z-index: 120;
+  flex: 0 0 auto;
+}
+
+.menu-toggle span {
+  width: 18px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--green-dark, #4f7f28);
+  transition: 0.25s ease;
+}
+
+  .site-header.menu-open .mobile-menu {
+    display: flex !important;
+    opacity: 1;
+    visibility: visible;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    background: linear-gradient(rgba(115,182,61, 0.8), rgba(115,182,61, 0.8)), url('./images/hero-resurse.jpg') center/cover;
+    color: white;
+    padding: 86px 24px 70px;
+    box-sizing: border-box;
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+.site-header.menu-open .mobile-menu a {
+  color: white;
+  font-size: clamp(21px, 4.8vw, 34px);
+  font-weight: 700;
+  text-align: center;
+  text-transform: none;
+  line-height: 1.15;
+  letter-spacing: 0;
+  transform: translateY(20px);
+  opacity: 0;
+  animation: slideIn 0.4s ease forwards;
+}
+
+.site-header.menu-open .mobile-menu a:nth-child(1) { animation-delay: 0.1s; }
+.site-header.menu-open .mobile-menu a:nth-child(2) { animation-delay: 0.15s; }
+.site-header.menu-open .mobile-menu a:nth-child(3) { animation-delay: 0.2s; }
+.site-header.menu-open .mobile-menu a:nth-child(4) { animation-delay: 0.25s; }
+.site-header.menu-open .mobile-menu a:nth-child(5) { animation-delay: 0.3s; }
+.site-header.menu-open .mobile-menu a:nth-child(6) { animation-delay: 0.35s; }
+.site-header.menu-open .mobile-menu a:nth-child(7) { animation-delay: 0.4s; }
+.site-header.menu-open .mobile-menu a:nth-child(8) { animation-delay: 0.45s; }
+.site-header.menu-open .mobile-menu a:nth-child(9) { animation-delay: 0.5s; }
+
+@keyframes slideIn {
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.site-header.menu-open .mobile-menu a:hover,
+.site-header.menu-open .mobile-menu a.active {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.site-header.menu-open .menu-toggle span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.site-header.menu-open .menu-toggle span:nth-child(2) {
+  opacity: 0;
+}
+
+.site-header.menu-open .menu-toggle span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.menu-close {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.menu-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+@media (max-width: 980px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  .container {
+    width: min(1240px, calc(100% - 24px)) !important;
+  }
+
+  .header-inner {
+    min-height: 74px !important;
+    position: relative;
+  }
+
+  .header-right {
+    gap: 10px;
+  }
+
+  .cta-phone {
+    font-size: 14px;
+  }
+
+  .cta-phone svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .menu-toggle {
+    width: 46px;
+    height: 46px;
+  }
+
+  section,
+  .page-content,
+  .goals-section,
+  .story-section,
+  .resources-section,
+  .books-section,
+  .learning-section,
+  .activity-section,
+  .schedule-section,
+  .activities-list,
+  .contact-section,
+  .faq-section,
+  .info-section,
+  .values-section,
+  .principles-section,
+  .impact-section,
+  .approach-section,
+  .testimonials-section,
+  .stats-section {
+    padding: 56px 0 !important;
+  }
+
+  .hero,
+  .page-hero {
+    min-height: 300px !important;
+    background-position: center !important;
+  }
+
+  .hero h1,
+  .page-hero h1 {
+    font-size: clamp(2rem, 11vw, 2.9rem) !important;
+  }
+
+  .section-title {
+    margin-bottom: 28px !important;
+  }
+
+  .section-title h2 {
+    font-size: clamp(1.65rem, 8.6vw, 2.25rem) !important;
+  }
+
+  .split-grid,
+  .content-grid,
+  .contact-grid,
+  .resources-grid,
+  .books-grid,
+  .learning-grid,
+  .activity-item,
+  .activity-item.reverse,
+  .schedule-grid,
+  .faq-grid,
+  .info-grid,
+  .tariff-grid,
+  .footer-grid,
+  .gallery-grid,
+  .impact-grid,
+  .values-grid,
+  .principles-list,
+  .stats-grid,
+  .approach-grid,
+  .goals-grid .goal-row,
+  .goals-grid .goal-row.reverse {
+    grid-template-columns: 1fr !important;
+  }
+
+  .benefits-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+    display: grid !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .benefits-grid * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .benefits-grid .benefit-card,
+  .content-card,
+  .tariff-card,
+  .contact-card,
+  .resource-card,
+  .book-card,
+  .value-card,
+  .schedule-card,
+  .faq-item,
+  .info-card,
+  .impact-card,
+  .testimonial-card,
+  .conditions-box,
+  .notice,
+  .goal-body {
+    padding: 22px !important;
+    border-radius: 16px !important;
+  }
+
+  .split-visual,
+  .visual-mission,
+  .visual-story,
+  .goal-image,
+  .activity-image,
+  .content-visual,
+  .map-placeholder,
+  .approach-image,
+  .learning-image {
+    aspect-ratio: 4 / 3;
+    min-height: 0 !important;
+    border-radius: 16px !important;
+    background-size: cover !important;
+    background-position: center !important;
+  }
+
+  .goal-row.reverse .goal-image,
+  .activity-item.reverse .activity-image {
+    order: -1 !important;
+  }
+
+  p,
+  li,
+  .quote,
+  .hero-content p {
+    font-size: 15px !important;
+    line-height: 1.55 !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    display: block !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+
+  .split-copy p,
+  .goal-body p,
+  .content-text p,
+  .contact-card p,
+  .goal-row,
+  .content-grid,
+  .split-grid {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .footer {
+    padding: 42px 0 24px !important;
+  }
+
+  .footer-grid {
+    gap: 20px !important;
+    padding-bottom: 24px !important;
+  }
+
+  .footer-bottom {
+    padding-top: 16px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-logo {
+    width: 74px !important;
+  }
+
+  .cta-phone {
+    display: none;
+  }
+
+  .cta-phone {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid rgba(34, 48, 25, 0.12);
+    background: #fff;
+    font-size: 0;
+  }
+
+  .cta-phone svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .menu-toggle {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Scroll animations - safe version */
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal-on-scroll.animate-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* fallback: dacă JS nu pornește, conținutul rămâne vizibil */
+.no-js .reveal-on-scroll,
+body:not(.animations-ready) .reveal-on-scroll {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero rămâne mereu vizibil */
+.hero,
+.hero *,
+.page-hero,
+.page-hero * {
+  opacity: 1;
+}
+
+/* Stagger pentru carduri, dar fără să le ascundă permanent */
+.reveal-on-scroll.animate-in .benefit-card,
+.reveal-on-scroll.animate-in .goal-row,
+.reveal-on-scroll.animate-in .tariff-card,
+.reveal-on-scroll.animate-in .contact-card,
+.reveal-on-scroll.animate-in .principle-item,
+.reveal-on-scroll.animate-in .impact-card,
+.reveal-on-scroll.animate-in .stat-item,
+.reveal-on-scroll.animate-in .gallery-item,
+.reveal-on-scroll.animate-in .timeline-item,
+.reveal-on-scroll.animate-in .value-card,
+.reveal-on-scroll.animate-in .faq-item,
+.reveal-on-scroll.animate-in .info-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-on-scroll .benefit-card,
+.reveal-on-scroll .goal-row,
+.reveal-on-scroll .tariff-card,
+.reveal-on-scroll .contact-card,
+.reveal-on-scroll .principle-item,
+.reveal-on-scroll .impact-card,
+.reveal-on-scroll .stat-item,
+.reveal-on-scroll .gallery-item,
+.reveal-on-scroll .timeline-item,
+.reveal-on-scroll .value-card,
+.reveal-on-scroll .faq-item,
+.reveal-on-scroll .info-card {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.reveal-on-scroll:not(.animate-in) .benefit-card,
+.reveal-on-scroll:not(.animate-in) .goal-row,
+.reveal-on-scroll:not(.animate-in) .tariff-card,
+.reveal-on-scroll:not(.animate-in) .contact-card,
+.reveal-on-scroll:not(.animate-in) .principle-item,
+.reveal-on-scroll:not(.animate-in) .impact-card,
+.reveal-on-scroll:not(.animate-in) .stat-item,
+.reveal-on-scroll:not(.animate-in) .gallery-item,
+.reveal-on-scroll:not(.animate-in) .timeline-item,
+.reveal-on-scroll:not(.animate-in) .value-card,
+.reveal-on-scroll:not(.animate-in) .faq-item,
+.reveal-on-scroll:not(.animate-in) .info-card {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.reveal-on-scroll.animate-in .benefit-card:nth-child(1),
+.reveal-on-scroll.animate-in .goal-row:nth-child(1),
+.reveal-on-scroll.animate-in .tariff-card:nth-child(1),
+.reveal-on-scroll.animate-in .contact-card:nth-child(1),
+.reveal-on-scroll.animate-in .principle-item:nth-child(1),
+.reveal-on-scroll.animate-in .impact-card:nth-child(1),
+.reveal-on-scroll.animate-in .stat-item:nth-child(1),
+.reveal-on-scroll.animate-in .gallery-item:nth-child(1),
+.reveal-on-scroll.animate-in .timeline-item:nth-child(1),
+.reveal-on-scroll.animate-in .value-card:nth-child(1),
+.reveal-on-scroll.animate-in .faq-item:nth-child(1),
+.reveal-on-scroll.animate-in .info-card:nth-child(1) {
+  transition-delay: 0.08s;
+}
+
+.reveal-on-scroll.animate-in .benefit-card:nth-child(2),
+.reveal-on-scroll.animate-in .goal-row:nth-child(2),
+.reveal-on-scroll.animate-in .tariff-card:nth-child(2),
+.reveal-on-scroll.animate-in .contact-card:nth-child(2),
+.reveal-on-scroll.animate-in .principle-item:nth-child(2),
+.reveal-on-scroll.animate-in .impact-card:nth-child(2),
+.reveal-on-scroll.animate-in .stat-item:nth-child(2),
+.reveal-on-scroll.animate-in .gallery-item:nth-child(2),
+.reveal-on-scroll.animate-in .timeline-item:nth-child(2),
+.reveal-on-scroll.animate-in .value-card:nth-child(2),
+.reveal-on-scroll.animate-in .faq-item:nth-child(2),
+.reveal-on-scroll.animate-in .info-card:nth-child(2) {
+  transition-delay: 0.14s;
+}
+
+.reveal-on-scroll.animate-in .benefit-card:nth-child(3),
+.reveal-on-scroll.animate-in .goal-row:nth-child(3),
+.reveal-on-scroll.animate-in .principle-item:nth-child(3),
+.reveal-on-scroll.animate-in .impact-card:nth-child(3),
+.reveal-on-scroll.animate-in .stat-item:nth-child(3),
+.reveal-on-scroll.animate-in .gallery-item:nth-child(3),
+.reveal-on-scroll.animate-in .timeline-item:nth-child(3),
+.reveal-on-scroll.animate-in .value-card:nth-child(3),
+.reveal-on-scroll.animate-in .faq-item:nth-child(3),
+.reveal-on-scroll.animate-in .info-card:nth-child(3) {
+  transition-delay: 0.2s;
+}
+
+.reveal-on-scroll.animate-in .benefit-card:nth-child(4),
+.reveal-on-scroll.animate-in .principle-item:nth-child(4),
+.reveal-on-scroll.animate-in .impact-card:nth-child(4),
+.reveal-on-scroll.animate-in .timeline-item:nth-child(4),
+.reveal-on-scroll.animate-in .faq-item:nth-child(4) {
+  transition-delay: 0.26s;
+}
+
+.reveal-on-scroll.animate-in .benefit-card:nth-child(5) {
+  transition-delay: 0.32s;
+}
+
+.reveal-on-scroll.animate-in .benefit-card:nth-child(6) {
+  transition-delay: 0.38s;
+}
+
+/* Hero fade-in animation */
+.page-hero .page-hero-content {
+  animation: heroFadeIn 0.8s ease-out;
+}
+
+@keyframes heroFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll,
+  .reveal-on-scroll *,
+  .hero .hero-content,
+  .page-hero .page-hero-content,
+  .quick-links {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

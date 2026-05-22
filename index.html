@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vis de Verde — grădină educațională</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+   <link rel="icon" href="./images/logo.png" type="image/png">
+   <style>
+    :root {
+      --green: #73b63d;
+      --green-dark: #4f7f28;
+      --green-deep: #2f4e19;
+      --green-soft: #8fcb58;
+      --cream: #f6f4ee;
+      --cream-2: #efede6;
+      --white: #ffffff;
+      --text: #223019;
+      --muted: #5e6b56;
+      --brown: #2d180c;
+      --line: rgba(255,255,255,0.22);
+      --shadow: 0 18px 50px rgba(32, 56, 18, 0.14);
+      --container: 1240px;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      color: var(--text);
+      background: var(--cream);
+      line-height: 1.72;
+      overflow-x: hidden;
+    }
+
+    img { max-width: 100%; display: block; }
+    a { text-decoration: none; color: inherit; }
+
+    .container {
+      width: min(var(--container), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .site-header {
+      background: #fff;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .brand-logo {
+      width: 92px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .main-nav {
+      display: none;
+      align-items: center;
+      gap: 32px;
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+
+    .main-nav a { color: #28351f; }
+    .main-nav a:hover,
+    .main-nav a.active { color: var(--green-dark); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 28px;
+      border-radius: 999px;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 13px;
+      transition: 0.25s ease;
+      border: 2px solid transparent;
+      letter-spacing: 0.03em;
+      text-align: center;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: white;
+    }
+
+    .btn-green:hover {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      border-color: rgba(255,255,255,0.85);
+      color: white;
+      background: transparent;
+    }
+
+    .btn-outline:hover { background: rgba(255,255,255,0.12); }
+
+    .btn-ghost {
+      border-color: rgba(34,48,25,0.12);
+      background: white;
+      color: var(--green-deep);
+    }
+
+    .btn-ghost:hover { border-color: rgba(34,48,25,0.25); }
+
+    .hero {
+      position: relative;
+      min-height: 540px;
+      display: flex;
+      align-items: center;
+      color: white;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(34,58,18,0.76) 0%, rgba(45,76,22,0.56) 40%, rgba(65,112,28,0.18) 100%),
+        url('./images/index-hero.jpg') center/cover;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(24,42,12,0.28), rgba(24,42,12,0));
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      width: min(760px, 100%);
+      padding: 18px 0 18px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #eaf8da;
+      margin-bottom: 6px;
+    }
+
+    h1, h2, h3, h4 { margin: 0; line-height: 1.08; }
+
+    h1 {
+      font-size: clamp(2.8rem, 7vw, 5.4rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      text-shadow: 0 6px 24px rgba(0,0,0,0.18);
+    }
+
+    .hero-line {
+      width: 110px;
+      height: 4px;
+      background: rgba(255,255,255,0.86);
+      margin: 14px 0 14px;
+    }
+
+    .quote {
+      max-width: 62ch;
+      font-size: 19px;
+      color: rgba(255,255,255,0.96);
+      font-style: italic;
+      margin-bottom: 6px;
+    }
+
+    .quote-author {
+      color: rgba(255,255,255,0.82);
+      font-size: 15px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .hero-content p {
+      max-width: 60ch;
+      margin: 0;
+      font-size: 18px;
+      color: rgba(255,255,255,0.94);
+    }
+
+    .hero-actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .quick-links {
+      margin-top: 36px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .quick-link {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: white;
+      padding: 18px 16px;
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .quick-link:hover { background: rgba(255,255,255,0.18); }
+
+    section { padding: 88px 0; }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .section-title h2 {
+      font-size: clamp(2.1rem, 5vw, 4rem);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .section-title .line {
+      width: 74px;
+      height: 3px;
+      background: currentColor;
+      margin: 18px auto 0;
+      opacity: 0.85;
+    }
+
+    .split-section {
+      background: #fff;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .split-visual {
+      min-height: 620px;
+      background-size: cover;
+      background-position: center;
+      box-shadow: var(--shadow);
+    }
+
+    .visual-mission {
+      background-image: linear-gradient(to top, rgba(115,182,61,0.20), rgba(115,182,61,0)), url('./images/index-visual.jpg');
+      min-height: 380px;
+      width: 100%;
+      max-width: none;
+      justify-self: stretch;
+    }
+
+    .visual-story {
+      background-image: linear-gradient(to top, rgba(115,182,61,0.20), rgba(115,182,61,0)), url('./images/index-feature1.jpg');
+      min-height: 100%;
+    }
+
+    .split-copy h2 {
+      font-size: clamp(2rem, 4.5vw, 3.5rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #213117;
+    }
+
+    .split-copy .line {
+      width: 74px;
+      height: 3px;
+      background: var(--green);
+      margin: 16px 0 24px;
+    }
+
+    .split-copy p,
+    .content-card p,
+    .contact-card p,
+    .thankyou-card p,
+    .tariff-card p,
+    .benefit-card p {
+      margin: 0 0 18px;
+      color: #394534;
+      font-size: 17px;
+    }
+
+    .content-card {
+      background: white;
+      box-shadow: var(--shadow);
+      padding: 34px;
+      border-top: 5px solid var(--green);
+    }
+
+    .goals {
+  background: #efefef;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 34px;
+}
+
+.goals-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 34px;
+}
+
+.goal-row,
+.goal-row.reverse {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  background: white;
+  box-shadow: var(--shadow);
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.goal-row.reverse {
+  grid-template-columns: 1.1fr 0.9fr;
+}
+
+.goal-image {
+  min-height: 0;
+  height: auto;
+  background-size: cover;
+  background-position: center 38%;
+}
+
+.goal-image.one {
+  background-image: linear-gradient(rgba(115,182,61,0.14), rgba(115,182,61,0.14)), url('./images/index-gallery1.jpg');
+}
+
+.goal-image.two {
+  background-image: linear-gradient(rgba(115,182,61,0.14), rgba(115,182,61,0.14)), url('./images/index-gallery2.jpg');
+}
+
+.goal-image.three {
+  background-image: linear-gradient(rgba(115,182,61,0.14), rgba(115,182,61,0.14)), url('./images/index-gallery3.jpg');
+}
+
+.goal-body {
+  padding: 34px;
+  border-left: 5px solid var(--green);
+  background: white;
+  display: flex;
+  align-items: center;
+}
+
+.goal-body p {
+  margin: 0;
+}
+
+.goal-row.reverse .goal-body {
+  border-left: 0;
+  border-right: 5px solid var(--green);
+}
+
+    .content-card h3,
+    .benefit-card h3,
+    .contact-card h3,
+    .tariff-card h3,
+    .thankyou-card h3 {
+      font-size: 1.55rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--green-dark);
+      margin-bottom: 16px;
+    }
+
+    .benefits {
+      color: white;
+      background:
+        linear-gradient(rgba(115,182,61,0.90), rgba(115,182,61,0.90)),
+        url('./images/index-beneficii-bg.jpg') center/cover fixed;
+    }
+
+    .benefits .section-title { color: white; }
+
+     .benefits-grid {
+       display: grid;
+       grid-template-columns: repeat(3, 1fr) !important;
+       gap: 20px;
+     }
+
+    .benefit-card {
+      padding: 20px 18px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+    }
+
+    .benefit-top {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .benefit-icon,
+    .small-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      flex: 0 0 54px;
+    }
+
+    .benefit-icon img,
+    .small-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+    }
+
+    .benefit-card h3 { color: white; margin-bottom: 0; font-size: 1.35rem; }
+    .benefit-card p { color: rgba(255,255,255,0.95); margin-bottom: 0; font-size: 16px; }
+
+    .story {
+      background: #fff;
+    }
+
+    .activity-program {
+      background: var(--cream-2);
+    }
+
+    .activity-gallery {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+
+    .activity-gallery-right {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .activity-photo {
+      min-height: 260px;
+      background-size: cover;
+      background-position: center;
+      box-shadow: var(--shadow);
+    }
+
+    .activity-photo.large {
+      min-height: 544px;
+      background-image: linear-gradient(rgba(115,182,61,0.16), rgba(115,182,61,0.16)), url('./images/index-about1.jpg');
+    }
+
+    .activity-photo.small-one {
+      background-image: linear-gradient(rgba(115,182,61,0.16), rgba(115,182,61,0.16)), url('./images/index-about2.jpg');
+    }
+
+    .activity-photo.small-two {
+      background-image: linear-gradient(rgba(115,182,61,0.16), rgba(115,182,61,0.16)), url('./images/index-about3.jpg');
+    }
+
+    .wide-photo {
+      margin-top: 28px;
+      min-height: 340px;
+      background:
+        linear-gradient(rgba(115,182,61,0.18), rgba(115,182,61,0.18)),
+        url('./images/index-cta.jpg') center/cover;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: end;
+      padding: 30px;
+      color: white;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+      .tariff-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 60px !important;
+        margin-top: 34px;
+      }
+
+     .tariff-card {
+       background: white;
+       box-shadow: 0 18px 50px rgba(32, 56, 18, 0.14);
+       padding: 32px;
+       border-bottom: 5px solid var(--green);
+       border-radius: 22px;
+     }
+
+     .tariff-card h3 {
+       font-size: 1.4rem;
+       font-weight: 700;
+       text-transform: uppercase;
+       margin-bottom: 16px;
+       color: #213117;
+     }
+
+     .tariff-card p {
+       font-size: 15px;
+       margin: 0 0 16px;
+       color: #394534;
+     }
+
+     .tariff-card ul {
+       margin: 0;
+       padding-left: 20px;
+       color: #394534;
+       font-size: 15px;
+     }
+
+     .tariff-card li {
+       margin-bottom: 6px;
+     }
+
+    .tariff-card {
+      background: white;
+      box-shadow: var(--shadow);
+      padding: 32px;
+      border-bottom: 5px solid var(--green);
+    }
+
+    .tariff-card ul,
+    .check-list,
+    .resource-list {
+      margin: 0;
+      padding-left: 20px;
+      color: #394534;
+      font-size: 16px;
+    }
+
+    .tariff-card li,
+    .check-list li,
+    .resource-list li { margin-bottom: 6px; }
+
+    .notice {
+      margin-top: 28px;
+      background: white;
+      box-shadow: var(--shadow);
+      padding: 28px 30px;
+      border-left: 5px solid var(--green);
+    }
+
+    .activity-hero {
+      display: none;
+    }
+
+    .activity-intro-banner {
+      margin-bottom: 28px;
+      width: 100%;
+      margin-left: 0;
+      margin-right: 0;
+      min-height: 360px;
+      background:
+        linear-gradient(90deg, rgba(34,58,20,0.78) 0%, rgba(34,58,20,0.62) 42%, rgba(34,58,20,0.26) 100%),
+        url('./images/index-cta.jpg') center/cover;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      padding: 38px;
+      color: white;
+    }
+
+    .activity-intro-content {
+      max-width: 760px;
+      margin-left: 0;
+      margin-right: 20px;
+    }
+
+    .activity-intro-content h3 {
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      text-transform: uppercase;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 16px;
+    }
+
+    .activity-intro-content p {
+      color: rgba(255,255,255,0.95);
+      font-size: 17px;
+      margin: 0 0 18px;
+    }
+
+    .activity-points {
+      margin: 18px 0 0;
+      padding-left: 20px;
+      color: rgba(255,255,255,0.95);
+      font-size: 16px;
+    }
+
+    .activity-points li {
+      margin-bottom: 6px;
+    }
+
+    .conditions-box {
+      max-width: 980px;
+      margin: 28px auto 0;
+      background: white;
+      box-shadow: var(--shadow);
+      padding: 30px 34px;
+      border-left: 5px solid var(--green);
+    }
+
+    .activity-cta {
+      margin-top: 0;
+      min-height: 340px;
+      background:
+        linear-gradient(rgba(38,58,20,0.42), rgba(38,58,20,0.42)),
+        url('./images/index-activities.jpg') center/cover;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: end;
+      padding: 34px;
+      color: white;
+    }
+
+    .activity-cta-box {
+      max-width: 620px;
+      margin: 0 auto 0 0;
+    }
+
+    .activity-cta-box h3 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      text-transform: uppercase;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 14px;
+    }
+
+    .activity-cta-box p {
+      color: rgba(255,255,255,0.94);
+      font-size: 17px;
+      margin: 0 0 18px;
+    }
+
+    .contact {
+      background: white;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    .contact-card {
+      background: var(--cream);
+      padding: 34px;
+      box-shadow: var(--shadow);
+    }
+
+    .map-placeholder {
+      min-height: 100%;
+      background:
+        linear-gradient(rgba(115,182,61,0.16), rgba(115,182,61,0.16)),
+        url('./images/index-cta.jpg') center/cover;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: end;
+      padding: 28px;
+      color: white;
+      font-weight: 700;
+      min-height: 420px;
+    }
+
+    .thanks {
+      background: var(--green);
+      color: rgba(255,255,255,0.9);
+    }
+
+    .thanks .section-title { color: white; }
+
+    .thankyou-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 34px;
+    }
+
+    .thankyou-card h3 { color: white; }
+    .thankyou-card p,
+    .thankyou-card li { color: rgba(255,255,255,0.84); }
+
+    .thanks-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 26px;
+    }
+
+    .join-banner {
+      background: var(--green);
+      color: white;
+      padding: 54px 0;
+    }
+
+    .join-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .join-inner h2 {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      text-transform: uppercase;
+      font-weight: 800;
+      max-width: 18ch;
+    }
+
+    .footer {
+      background: #2a160a;
+      color: rgba(255,255,255,0.86);
+      padding-top: 72px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.9fr 1fr;
+      gap: 42px;
+      padding-bottom: 56px;
+    }
+
+    .footer h3,
+    .footer h4 {
+      margin: 0 0 20px;
+      color: white;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+    }
+
+    .footer-brand strong {
+      display: block;
+      font-size: 2.5rem;
+      font-family: 'Playfair Display', serif;
+      color: #b8d78f;
+      margin-bottom: 6px;
+    }
+
+    .footer p,
+    .footer a,
+    .footer span {
+      color: rgba(255,255,255,0.78);
+      display: block;
+      margin: 10px 0;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 22px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: rgba(255,255,255,0.62);
+      font-size: 14px;
+    }
+
+    
+
+    .menu-toggle {
+      display: inline-flex;
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      border: 1px solid rgba(34,48,25,0.12);
+      background: white;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 5px;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .menu-toggle span {
+      width: 18px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--green-dark);
+      transition: 0.25s ease;
+    }
+
+    .mobile-menu {
+      display: none;
+    }
+
+    .footer-logo {
+      width: 120px;
+      height: auto;
+      margin-bottom: 14px;
+    }
+
+    .mobile-slider-dots {
+      display: none;
+    }
+
+    @media (max-width: 1200px) {
+      .quick-links,
+      .content-grid,
+      .benefits-grid,
+      .tariff-grid { grid-template-columns: repeat(2, 1fr); }
+      .thanks-grid,
+      .contact-grid,
+      .split-grid,
+      .footer-grid,
+      .activity-gallery { grid-template-columns: 1fr; }
+      .activity-gallery-right { grid-template-rows: auto; grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .header-inner {
+        min-height: 74px;
+        position: relative;
+      }
+
+      .container {
+        width: min(var(--container), calc(100% - 24px));
+      }
+
+      .hero {
+        min-height: 440px;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .content-grid,
+      .activity-gallery-right,
+      .split-grid,
+      .contact-grid,
+      .thanks-grid,
+      .footer-grid,
+      .activity-gallery {
+        grid-template-columns: 1fr;
+      }
+
+      .join-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      section {
+        padding: 68px 0;
+      }
+
+      .brand-logo {
+        width: 82px;
+      }
+    }
+
+   </style>
+  <link rel="stylesheet" href="./mobile-fixes.css" />
+  <script src="./mobile-fixes.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Vis de Verde - Acasă">
+        <img src="./images/logo.png" alt="Vis de Verde" class="brand-logo" />
+      </a>
+
+      <div class="header-right">
+        <a href="tel:0799147912" class="cta-phone" aria-label="Sună la Vis de Verde: 0799 147 912">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M16.5562 12.9062L16.1007 13.359C16.1007 13.359 15.0181 14.4355 12.0631 11.4972C9.10812 8.55901 10.1907 7.48257 10.1907 7.48257L10.4775 7.19738C11.1841 6.49484 11.2507 5.36691 10.6342 4.54348L9.37326 2.85908C8.61028 1.83992 7.13596 1.70529 6.26145 2.57483L4.69185 4.13552C4.25823 4.56668 3.96765 5.12559 4.00289 5.74561C4.09304 7.33182 4.81071 10.7447 8.81536 14.7266C13.0621 18.9492 17.0468 19.117 18.6763 18.9651C19.1917 18.9171 19.6399 18.6546 20.0011 18.2954L21.4217 16.883C22.3806 15.9295 22.1102 14.2949 20.8833 13.628L18.9728 12.5894C18.1672 12.1515 17.1858 12.2801 16.5562 12.9062Z" fill="currentColor"/>
+          </svg>
+          <span>0799 147 912</span>
+        </a>
+
+        <button class="menu-toggle" type="button" aria-label="Deschide meniul" aria-expanded="false" aria-controls="mobileMenu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+      <nav class="mobile-menu" id="mobileMenu" aria-label="Meniu principal">
+        <a href="index.html" class="active">Acasă</a>
+        <a href="misiunea.html">Misiunea noastră</a>
+        <a href="scopuri.html">Scopurile urmărite</a>
+        <a href="beneficii.html">Beneficii</a>
+        <a href="povestea.html">Povestea noastră</a>
+        <a href="activitati.html">Activități</a>
+        <a href="galerie.html">Galerie</a>
+        <a href="contact.html">Contact</a>
+        <a href="resurse.html">Mulțumiri și resurse</a>
+      </nav>
+    </div>
+  </header>
+
+  <section id="home" class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="eyebrow">Grădină educațională • natură • respect • învățare vie</div>
+        <h1>Vis de Verde</h1>
+        <div class="hero-line"></div>
+        <div class="quote">Un loc în care copiii se apropie de natură, învață prin experiențe directe și descoperă bucuria timpului petrecut în aer liber.</div>
+
+        <div class="hero-actions">
+          <a href="misiunea.html" class="btn btn-outline">Misiunea noastră</a>
+          <a href="scopuri.html" class="btn btn-green">Scopurile urmărite</a>
+        </div>
+
+
+      </div>
+    </div>
+  </section>
+
+  <section id="misiune" class="split-section">
+    <div class="container split-grid">
+      <div class="split-visual visual-mission"></div>
+      <div class="split-copy">
+        <h2>Misiunea noastră</h2>
+        <div class="line"></div>
+<p>
+           Grădina educațională „Vis De Verde" s-a născut din dragoste și respect față de natură, față de pământ, din pasiune pentru studiul și practica grădinăritului ecologic, permaculturii și agriculturii regenerative și din dorința de a lăsa în urmă o lume mai sănătoasă, mai bună și mai frumoasă din punct de vedere spiritual și estetic pentru copiii noștri și urmașii lor.
+         </p>
+        <a href="scopuri.html" class="btn btn-ghost">Vezi scopurile urmărite</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="scopuri" class="goals">
+    <div class="container">
+      <div class="section-title" style="color:#1f2d17;">
+        <h2>Scopurile urmărite</h2>
+        <div class="line" style="background: var(--green);"></div>
+      </div>
+
+<div class="goals-grid">
+        <article class="goal-row">
+          <div class="goal-image one"></div>
+          <div class="goal-body">
+            <p>Scopul principal al grădinii noastre îl constituie familiarizarea, în principal a copiilor preșcolari și a celor din clasele primare, cu practicile sănătoase/ecologice și sustenabile de producere primară a hranei și de protejare și conservare a solului și a mediului ambiant, ca organisme vii, asemănătoare nouă oamenilor, astfel încât experiențele de la "Vis de Verde" să încolțească și să dezvolte în ei sămânța unui caracter conștient și responsabil față de natură și oameni.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="beneficii" class="benefits">
+    <div class="container">
+      <div class="section-title">
+        <h2>Beneficiile experiențelor la Vis de Verde</h2>
+        <div class="line"></div>
+      </div>
+
+      <div class="benefits-grid" id="benefitsSlider">
+        <article class="benefit-card">
+          <div class="benefit-top">
+            <div class="benefit-icon"><img src="./images/earth.png" alt="Dezvoltare fizică" /></div>
+            <h3>Dezvoltare fizică</h3>
+          </div>
+        </article>
+
+        <article class="benefit-card">
+          <div class="benefit-top">
+            <div class="benefit-icon"><img src="./images/forest.png" alt="Creativitate" /></div>
+            <h3>Creativitate și imaginație</h3>
+          </div>
+        </article>
+
+        <article class="benefit-card">
+          <div class="benefit-top">
+            <div class="benefit-icon"><img src="./images/sun-energy.png" alt="Lucru în echipă" /></div>
+            <h3>Lucru în echipă</h3>
+          </div>
+        </article>
+
+        <article class="benefit-card">
+          <div class="benefit-top">
+            <div class="benefit-icon"><img src="./images/environment-love.png" alt="Reducerea stresului" /></div>
+            <h3>Reducerea stresului și anxietății</h3>
+          </div>
+        </article>
+
+        <article class="benefit-card">
+          <div class="benefit-top">
+            <div class="benefit-icon"><img src="./images/plant.png" alt="Conexiune cu mediul" /></div>
+            <h3>Conexiune cu mediul înconjurător</h3>
+          </div>
+        </article>
+
+        <article class="benefit-card">
+          <div class="benefit-top">
+            <div class="benefit-icon"><img src="./images/ecology.png" alt="Concentrare" /></div>
+            <h3>Îmbunătățirea capacității de concentrare</h3>
+          </div>
+        </article>
+      </div>
+
+      
+    </div>
+  </section>
+
+<section id="poveste" class="story split-section">
+    <div class="container split-grid">
+      <div class="split-copy">
+        <h2>Povestea noastră</h2>
+        <div class="line"></div>
+        <p>Totul a început în 2012, când am descoperit agricultura biodinamică prin filmul lui Peter Proctor. Am realizat că cel mai eficient mod de a schimba relația noastră cu natura este să transmitem aceste valori copiilor.</p>
+        <p>După un prim experiment în Berceni (2015-2017), în 2023 am pus bazele "Vis de Verde" în Conțești, pe 10.000 mp, un spațiu unde copiii experimentează direct legătura cu pământul, plantele și animalele.</p>
+        <a href="povestea.html" class="btn btn-ghost">Citește povestea completă</a>
+      </div>
+      <div class="split-visual visual-story"></div>
+    </div>
+  </section>
+
+<section id="activitati" class="activity-program">
+    <div class="container">
+      <div class="section-title" style="color:#1f2d17;">
+        <h2>Activități și tarife</h2>
+        <div class="line" style="background: var(--green);"></div>
+      </div>
+
+      <div class="activity-intro-banner">
+        <div class="activity-intro-content">
+          <h3>Ce vor trăi copiii la Vis de Verde</h3>
+          <p>"Vis de Verde" este locul în care copiii vor vedea, auzi, mirosi, atinge și gusta natura, prin activități practice și ateliere care să-i:</p>
+          <ul>
+            <li>familiarizeze și conecteze cu bio-diversitatea, viața solului, plantelor, insectelor, animalelor și păsărilor;</li>
+            <li>învete să cultive legume, fructe, flori, plante aromatice și medicinale;</li>
+            <li>conștientizeze importanța reducerii risipei alimentare și compostării;</li>
+            <li>obișnuiască cu colectarea judicioasă a apei de ploaie;</li>
+            <li>stimuleze lucrul în echipă și protejarea mediului.</li>
+          </ul>
+        </div>
+      </div>
+
+       <div class="tariff-grid" id="tariffSlider">
+         <article class="tariff-card">
+           <h3>Vizite grupuri organizate</h3>
+           <p>Exclusivitate locație</p>
+           <ul>
+             <li>4 sau 6 ore (L-V)</li>
+             <li>100 lei/copil</li>
+             <li>minim 20 copii</li>
+           </ul>
+         </article>
+
+         <article class="tariff-card">
+           <h3>Serbări</h3>
+           <p>Exclusivitate locație</p>
+           <ul>
+             <li>maxim 6 ore</li>
+             <li>100-120 lei/persoană</li>
+             <li>minim 40 persoane</li>
+           </ul>
+         </article>
+
+
+       </div>
+
+      
+
+      <div style="text-align:center; margin-top:32px;">
+        <a href="activitati.html" class="btn btn-ghost">Vezi programul complet</a>
+      </div>
+    </div>
+</section>
+
+  <section id="contact" class="contact">
+    <div class="container">
+      <div class="section-title">
+        <h2>Contact</h2>
+        <div class="line"></div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-card">
+          <h3>Programează o vizită</h3>
+          <p><strong>Email:</strong> visdeverde@gmail.com</p>
+          <p><strong>Telefon:</strong></p>
+          <p><strong>Marian Balaban</strong> <a href="tel:+40799147912" style="color:var(--green-dark);font-weight:600;">0799 147 912</a></p>
+          <p><strong>Mariana Balaban</strong> <a href="tel:+40772095940" style="color:var(--green-dark);font-weight:600;">0772 095 940</a></p>
+          <p><strong>Locația grădinii</strong> „Vis De Verde" este:</p>
+          <p><a href="https://www.google.com/maps/search/?api=1&query=44.667381,25.637715" target="_blank" style="color:var(--green-dark);font-weight:600;">Strada Primăriei nr. 181 A, Conțești, Dâmbovița</a></p>
+          <iframe src="https://www.google.com/maps/embed?pb=!1m17!1m11!1m3!1d178.89658662815404!2d25.637715291700285!3d44.66738120836653!2m2!1f290.68234634340706!2f45!3m2!1i1024!2i768!4f35!3m3!1m2!1s0x40b26e439def3bd7%3A0x51b15044c17e6641!2sStr.%20Aeroportului%20180%2C%20Con%C5%A3e%C5%9Fti!5e1!3m2!1sen!2sro!4v1776432061845!5m2!1sen!2sro" width="100%" height="250" style="border:0; border-radius: 12px; margin-top: 16px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+
+        <div class="contact-card">
+          <h3>Trimite un mesaj</h3>
+          <form action="mailto:visdeverde@gmail.com" method="post" enctype="text/plain">
+            <div style="margin-bottom: 16px;">
+              <label for="nume" style="display:block; margin-bottom:6px; font-weight:600; font-size:14px;">Nume și prenume</label>
+              <input type="text" id="nume" name="nume" required style="width:100%; padding:14px 16px; border:1px solid rgba(34,48,25,0.2); border-radius:12px; font-size:16px; font-family:inherit;">
+            </div>
+            <div style="margin-bottom: 16px;">
+              <label for="email" style="display:block; margin-bottom:6px; font-weight:600; font-size:14px;">Email</label>
+              <input type="email" id="email" name="email" required style="width:100%; padding:14px 16px; border:1px solid rgba(34,48,25,0.2); border-radius:12px; font-size:16px; font-family:inherit;">
+            </div>
+            <div style="margin-bottom: 16px;">
+              <label for="telefon" style="display:block; margin-bottom:6px; font-weight:600; font-size:14px;">Telefon</label>
+              <input type="tel" id="telefon" name="telefon" style="width:100%; padding:14px 16px; border:1px solid rgba(34,48,25,0.2); border-radius:12px; font-size:16px; font-family:inherit;">
+            </div>
+            <div style="margin-bottom: 16px;">
+              <label for="mesaj" style="display:block; margin-bottom:6px; font-weight:600; font-size:14px;">Mesaj</label>
+              <textarea id="mesaj" name="mesaj" rows="5" required style="width:100%; padding:14px 16px; border:1px solid rgba(34,48,25,0.2); border-radius:12px; font-size:16px; font-family:inherit; resize:vertical;"></textarea>
+            </div>
+            <button type="submit" class="btn btn-green" style="width:100%;">Trimite mesaj</button>
+          </form>
+        </div>
+      </div>
+
+      
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+       <div class="footer-brand">
+         <img src="./images/logo.png" alt="Vis de Verde" class="footer-logo" />
+
+        <p>visdeverde@gmail.com</p>
+        <p>0799 147 912 • 0772 095 940</p>
+      </div>
+
+      <div>
+        <h4>Navigare</h4>
+        <a href="misiunea.html">Misiunea noastră</a>
+        <a href="scopuri.html">Scopurile urmărite</a>
+        <a href="beneficii.html">Beneficiile experiențelor</a>
+        <a href="povestea.html">Povestea noastră</a>
+      </div>
+
+      <div>
+        <h4>Acces rapid</h4>
+        <a href="activitati.html">Activități și tarife</a>
+        <a href="contact.html">Contact</a>
+      </div>
+
+      <div>
+        <h4>Locație</h4>
+        <span>Strada Primăriei nr. 181 A</span>
+        <span>Conțești, Dâmbovița</span>
+        <span>Vizite pe bază de programare</span>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>Copyright 2026 Vis de Verde. Toate drepturile rezervate.</span>
+    </div>
+  </footer>
+
+</body>
+</html>
