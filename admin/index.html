@@ -72,10 +72,29 @@
             <a href="#/nou" class="btn btn-green">+ Articol nou</a>
           </div>
 
+          <div class="list-tools">
+            <label class="search-box">
+              <span class="sr-only">Caută articole</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg>
+              <input type="search" id="searchInput" placeholder="Caută după titlu, autor, categorie sau etichetă…" autocomplete="off" />
+            </label>
+            <label class="sort-box">
+              <span class="sr-only">Ordonează</span>
+              <select id="sortSelect">
+                <option value="date">Cele mai noi</option>
+                <option value="oldest">Cele mai vechi</option>
+                <option value="updated">Modificate recent</option>
+                <option value="title">Titlu (A–Z)</option>
+              </select>
+            </label>
+          </div>
+
           <div class="filters" role="tablist" aria-label="Filtrează articolele">
             <button type="button" class="filter is-active" data-filter="all" role="tab">Toate <span data-count="all">0</span></button>
             <button type="button" class="filter" data-filter="published" role="tab">Publicate <span data-count="published">0</span></button>
+            <button type="button" class="filter" data-filter="scheduled" role="tab">Programate <span data-count="scheduled">0</span></button>
             <button type="button" class="filter" data-filter="draft" role="tab">Ciorne <span data-count="draft">0</span></button>
+            <button type="button" class="filter" data-filter="archived" role="tab">Arhivate <span data-count="archived">0</span></button>
           </div>
 
           <div id="postList" class="post-list"></div>
@@ -104,6 +123,33 @@
 
             <aside class="editor-side">
               <div class="side-card">
+                <h3>Publicare</h3>
+                <div class="public-link" id="publicLinkBox">
+                  <span class="public-link-label" id="publicLinkLabel">Adresa după publicare</span>
+                  <a id="publicLink" class="public-link-url" target="_blank" rel="noopener"></a>
+                  <div class="public-link-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" id="copyLinkBtn">Copiază linkul</button>
+                    <a class="btn btn-ghost btn-sm" id="openLinkBtn" target="_blank" rel="noopener">Deschide ↗</a>
+                  </div>
+                </div>
+                <label class="field field--side">
+                  <span>Data și ora publicării</span>
+                  <input type="datetime-local" id="dateInput" />
+                </label>
+                <p class="side-hint">Lasă gol pentru momentul publicării. Alege o dată viitoare ca să programezi articolul.</p>
+                <label class="field field--side">
+                  <span>Autor</span>
+                  <input type="text" id="authorInput" maxlength="80" list="authorList" placeholder="Echipa Vis de Verde" autocomplete="off" />
+                  <datalist id="authorList"></datalist>
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="featuredInput" />
+                  <span><strong>Articol recomandat</strong>Apare primul pe pagina blogului, cu eticheta „Recomandat”.</span>
+                </label>
+                <p class="side-meta" id="postDates" hidden></p>
+              </div>
+
+              <div class="side-card">
                 <h3>Imagine de copertă</h3>
                 <div class="cover" id="coverBox">
                   <img id="coverPreview" alt="" hidden />
@@ -116,12 +162,31 @@
                   <button type="button" class="btn-text danger" id="coverRemove" hidden>Elimină</button>
                 </div>
                 <input type="file" id="coverFile" accept="image/*" hidden />
+                <label class="field field--side" id="coverAltField" hidden>
+                  <span>Descrierea imaginii</span>
+                  <input type="text" id="coverAltInput" maxlength="160" placeholder="ex: Copii plantând răsaduri în seră" />
+                </label>
               </div>
 
               <div class="side-card">
                 <h3>Rezumat <small>(opțional)</small></h3>
                 <textarea id="excerptInput" rows="4" maxlength="320" placeholder="Una-două fraze despre ce este articolul. Dacă lași gol, folosim începutul textului."></textarea>
                 <div class="char-count"><span id="excerptCount">0</span>/320</div>
+              </div>
+
+              <div class="side-card">
+                <h3>Categorie și etichete</h3>
+                <label class="field field--side">
+                  <span>Categorie</span>
+                  <input type="text" id="categoryInput" maxlength="60" list="categoryList" placeholder="ex: Activități cu copiii" autocomplete="off" />
+                  <datalist id="categoryList"></datalist>
+                </label>
+                <label class="field field--side">
+                  <span>Etichete</span>
+                  <input type="text" id="tagsInput" maxlength="400" placeholder="ex: compost, primăvară, legume" autocomplete="off" />
+                </label>
+                <div class="tag-preview" id="tagPreview"></div>
+                <p class="side-hint">Separă etichetele prin virgulă (maximum 10). Pe site, vizitatorii pot da clic pe categorie sau pe o etichetă ca să vadă articole asemănătoare.</p>
               </div>
 
               <div class="side-card">
@@ -134,14 +199,25 @@
               </div>
 
               <div class="side-card">
-                <h3>Data publicării</h3>
-                <input type="datetime-local" id="dateInput" />
-                <p class="side-hint">Lasă gol pentru momentul publicării. Alege o dată viitoare ca să programezi articolul.</p>
+                <h3>Sursă <small>(opțional)</small></h3>
+                <label class="field field--side">
+                  <span>Publicat inițial în</span>
+                  <input type="text" id="sourceNameInput" maxlength="120" placeholder="ex: Gazeta Dâmboviței, Facebook" />
+                </label>
+                <label class="field field--side">
+                  <span>Link către articolul original</span>
+                  <input type="url" id="sourceUrlInput" maxlength="500" placeholder="https://…" inputmode="url" />
+                </label>
+                <p class="side-hint">Completează doar dacă articolul a apărut prima dată în altă parte (presă, Facebook etc.). Pe site apare „Publicat inițial în …”.</p>
               </div>
 
-              <div class="side-card side-card--danger" id="dangerZone" hidden>
+              <div class="side-card side-card--actions" id="dangerZone" hidden>
+                <h3>Alte acțiuni</h3>
+                <button type="button" class="btn-text" id="duplicateBtn">Duplică articolul (copie nouă, ca ciornă)</button>
                 <button type="button" class="btn-text" id="unpublishBtn" hidden>Retrage publicarea (devine ciornă)</button>
-                <button type="button" class="btn-text danger" id="deleteBtn">Șterge articolul</button>
+                <button type="button" class="btn-text" id="archiveBtn">Arhivează (dispare de pe site, rămâne aici)</button>
+                <button type="button" class="btn-text" id="restoreBtn" hidden>Scoate din arhivă (devine ciornă)</button>
+                <button type="button" class="btn-text danger" id="deleteBtn">Șterge definitiv</button>
               </div>
             </aside>
           </div>

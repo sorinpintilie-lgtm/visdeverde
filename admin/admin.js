@@ -33,13 +33,38 @@
     dangerZone: $('dangerZone'),
     unpublishBtn: $('unpublishBtn'),
     deleteBtn: $('deleteBtn'),
+    duplicateBtn: $('duplicateBtn'),
+    archiveBtn: $('archiveBtn'),
+    restoreBtn: $('restoreBtn'),
+    search: $('searchInput'),
+    sort: $('sortSelect'),
+    author: $('authorInput'),
+    authorList: $('authorList'),
+    featured: $('featuredInput'),
+    postDates: $('postDates'),
+    coverAltField: $('coverAltField'),
+    coverAlt: $('coverAltInput'),
+    category: $('categoryInput'),
+    categoryList: $('categoryList'),
+    tags: $('tagsInput'),
+    tagPreview: $('tagPreview'),
+    sourceName: $('sourceNameInput'),
+    sourceUrl: $('sourceUrlInput'),
+    publicLinkLabel: $('publicLinkLabel'),
+    publicLink: $('publicLink'),
+    copyLinkBtn: $('copyLinkBtn'),
+    openLinkBtn: $('openLinkBtn'),
     toasts: $('toasts')
   };
+
+  var DEFAULT_AUTHOR = 'Echipa Vis de Verde';
 
   var state = {
     user: null,
     posts: [],
     filter: 'all',
+    search: '',
+    sort: 'date',
     current: null,      // saved post being edited (null for a new one)
     cover: '',
     dirty: false,
@@ -88,13 +113,51 @@
 
   function postState(p) {
     if (!p) return 'new';
+    if (p.status === 'archived') return 'archived';
     if (p.status !== 'published') return 'draft';
     return Date.parse(p.publishedAt) > Date.now() ? 'scheduled' : 'published';
   }
 
   function badge(kind) {
-    var labels = { published: 'Publicat', scheduled: 'Programat', draft: 'Ciornă' };
+    var labels = { published: 'Publicat', scheduled: 'Programat', draft: 'Ciornă', archived: 'Arhivat' };
     return '<span class="badge badge-' + kind + '">' + labels[kind] + '</span>';
+  }
+
+  // Lowercase without diacritics, for search.
+  function fold(value) {
+    return String(value || '').toLowerCase()
+      .replace(/[ăâ]/g, 'a').replace(/î/g, 'i').replace(/[șş]/g, 's').replace(/[țţ]/g, 't')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function parseTags(value) {
+    var seen = {};
+    return String(value || '').split(',').map(function (t) { return t.replace(/\s+/g, ' ').trim().replace(/^#+/, ''); })
+      .filter(function (t) {
+        var key = slugify(t);
+        if (!t || seen[key]) return false;
+        seen[key] = true;
+        return true;
+      }).slice(0, 10);
+  }
+
+  function publicUrl(slug) { return location.origin + '/blog/' + encodeURIComponent(slug); }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+    toast('Linkul a fost copiat.', 'success');
   }
 
   function toast(message, type, link) {
@@ -225,9 +288,50 @@
     renderList();
   }
 
+  function matchesFilter(p) {
+    var kind = postState(p);
+    if (state.filter === 'all') return kind !== 'archived';
+    return kind === state.filter;
+  }
+
+  function matchesSearch(p) {
+    if (!state.search) return true;
+    var hay = fold([p.title, p.author, p.category, (p.tags || []).join(' '), p.slug].join(' '));
+    return fold(state.search).split(/\s+/).every(function (word) { return hay.indexOf(word) !== -1; });
+  }
+
+  function sortPosts(items) {
+    var dateOf = function (p) { return Date.parse(p.status === 'published' ? p.publishedAt : p.updatedAt) || 0; };
+    var copy = items.slice();
+    if (state.sort === 'oldest') copy.sort(function (a, b) { return dateOf(a) - dateOf(b); });
+    else if (state.sort === 'updated') copy.sort(function (a, b) { return (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0); });
+    else if (state.sort === 'title') copy.sort(function (a, b) { return a.title.localeCompare(b.title, 'ro'); });
+    else copy.sort(function (a, b) { return dateOf(b) - dateOf(a); });
+    return copy;
+  }
+
+  function fillSuggestions() {
+    var authors = {}, categories = {};
+    authors[DEFAULT_AUTHOR] = true;
+    state.posts.forEach(function (p) {
+      if (p.author) authors[p.author] = true;
+      if (p.category) categories[p.category] = true;
+    });
+    var opts = function (map) {
+      return Object.keys(map).sort(function (a, b) { return a.localeCompare(b, 'ro'); })
+        .map(function (v) { return '<option value="' + escapeHtml(v) + '"></option>'; }).join('');
+    };
+    els.authorList.innerHTML = opts(authors);
+    els.categoryList.innerHTML = opts(categories);
+  }
+
   function renderList() {
-    var counts = { all: state.posts.length, published: 0, draft: 0 };
-    state.posts.forEach(function (p) { if (p.status === 'published') counts.published++; else counts.draft++; });
+    var counts = { all: 0, published: 0, scheduled: 0, draft: 0, archived: 0 };
+    state.posts.forEach(function (p) {
+      var kind = postState(p);
+      counts[kind]++;
+      if (kind !== 'archived') counts.all++;
+    });
     Object.keys(counts).forEach(function (k) {
       var el = document.querySelector('[data-count="' + k + '"]');
       if (el) el.textContent = counts[k];
@@ -237,41 +341,70 @@
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-selected', String(active));
     });
+    fillSuggestions();
 
-    var items = state.posts.filter(function (p) {
-      if (state.filter === 'published') return p.status === 'published';
-      if (state.filter === 'draft') return p.status !== 'published';
-      return true;
-    });
+    var items = sortPosts(state.posts.filter(function (p) { return matchesFilter(p) && matchesSearch(p); }));
 
     if (!items.length) {
-      var empty = state.posts.length
-        ? '<h2>Niciun articol aici</h2><p>Schimbă filtrul pentru a vedea celelalte articole.</p>'
-        : '<h2>Încă nu ai niciun articol</h2><p>Scrie primul articol despre ce se întâmplă în grădină.</p><a href="#/nou" class="btn btn-green">+ Scrie primul articol</a>';
+      var empty;
+      if (!state.posts.length) {
+        empty = '<h2>Încă nu ai niciun articol</h2><p>Scrie primul articol despre ce se întâmplă în grădină.</p><a href="#/nou" class="btn btn-green">+ Scrie primul articol</a>';
+      } else if (state.search) {
+        empty = '<h2>Niciun rezultat</h2><p>Nu am găsit articole pentru „' + escapeHtml(state.search) + '”. Încearcă alt cuvânt sau alt filtru.</p>';
+      } else if (state.filter === 'archived') {
+        empty = '<h2>Arhiva este goală</h2><p>Articolele arhivate dispar de pe site, dar rămân aici și pot fi readuse oricând.</p>';
+      } else {
+        empty = '<h2>Niciun articol aici</h2><p>Schimbă filtrul pentru a vedea celelalte articole.</p>';
+      }
       els.postList.innerHTML = '<div class="list-empty"><img src="/images/plant.png" alt="" />' + empty + '</div>';
       return;
     }
 
     els.postList.innerHTML = items.map(function (p) {
       var kind = postState(p);
-      var when = kind === 'published' ? 'Publicat pe ' + fmtDate(p.publishedAt)
+      var when = kind === 'published' ? 'Publicat pe ' + fmtDate(p.publishedAt, true)
         : kind === 'scheduled' ? 'Apare pe ' + fmtDate(p.publishedAt, true)
-        : 'Modificat pe ' + fmtDate(p.updatedAt);
+        : kind === 'archived' ? 'Arhivat pe ' + fmtDate(p.archivedAt || p.updatedAt)
+        : 'Modificat pe ' + fmtDate(p.updatedAt, true);
       var thumb = p.coverImage
         ? '<img src="' + escapeHtml(p.coverImage) + '" alt="" loading="lazy" />'
         : '<img src="/images/logo.png" alt="" class="placeholder" />';
-      var view = kind === 'published'
-        ? '<a class="icon-btn" href="/blog/' + encodeURIComponent(p.slug) + '" target="_blank" rel="noopener" data-stop>Vezi</a>'
+      var live = kind === 'published';
+      var view = live
+        ? '<a class="icon-btn" href="/blog/' + encodeURIComponent(p.slug) + '" target="_blank" rel="noopener" data-stop>Vezi ↗</a>'
         : '';
-      return '<article class="post-row" data-id="' + p.id + '">' +
+      var sub = ['De ' + escapeHtml(p.author || DEFAULT_AUTHOR)];
+      if (p.category) sub.push(escapeHtml(p.category));
+      sub.push('<span class="post-url">/blog/' + escapeHtml(p.slug) + '</span>');
+      var menu =
+        (live ? '<button type="button" data-action="copy">Copiază linkul</button>' : '') +
+        '<button type="button" data-action="duplicate">Duplică</button>' +
+        (kind === 'published' || kind === 'scheduled' ? '<button type="button" data-action="unpublish">Retrage publicarea</button>' : '') +
+        (kind === 'archived'
+          ? '<button type="button" data-action="restore">Scoate din arhivă</button>'
+          : '<button type="button" data-action="archive">Arhivează</button>') +
+        '<button type="button" data-action="delete" class="danger">Șterge definitiv</button>';
+      return '<article class="post-row' + (kind === 'archived' ? ' is-archived' : '') + '" data-id="' + p.id + '">' +
         '<div class="post-thumb">' + thumb + '</div>' +
         '<div class="post-info"><h2>' + escapeHtml(p.title) + '</h2>' +
-        '<p>' + badge(kind) + '<span>' + escapeHtml(when) + '</span></p></div>' +
+        '<p class="post-status">' + badge(kind) + (p.featured ? '<span class="badge badge-featured">★ Recomandat</span>' : '') +
+        '<span>' + escapeHtml(when) + '</span></p>' +
+        '<p class="post-sub">' + sub.join('<span class="sep" aria-hidden="true">·</span>') + '</p></div>' +
         '<div class="post-actions">' + view +
         '<button type="button" class="icon-btn" data-edit>Editează</button>' +
-        '<button type="button" class="icon-btn danger" data-delete>Șterge</button></div>' +
+        '<div class="row-menu" data-stop><button type="button" class="icon-btn icon-btn--more" data-menu aria-haspopup="true" aria-expanded="false" aria-label="Mai multe acțiuni">⋯</button>' +
+        '<div class="menu" role="menu" hidden>' + menu + '</div></div></div>' +
         '</article>';
     }).join('');
+  }
+
+  function closeMenus(except) {
+    document.querySelectorAll('.row-menu .menu').forEach(function (m) {
+      if (m === except) return;
+      m.hidden = true;
+      var btn = m.parentElement.querySelector('[data-menu]');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
   }
 
   document.querySelector('.filters').addEventListener('click', function (event) {
@@ -281,18 +414,87 @@
     renderList();
   });
 
+  els.search.addEventListener('input', function () {
+    state.search = els.search.value.trim();
+    renderList();
+  });
+  els.sort.addEventListener('change', function () {
+    state.sort = els.sort.value;
+    renderList();
+  });
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest('.row-menu')) closeMenus();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeMenus();
+  });
+
   els.postList.addEventListener('click', function (event) {
     var row = event.target.closest('.post-row');
     if (!row) return;
-    if (event.target.closest('[data-stop]')) return;
     var id = row.getAttribute('data-id');
-    if (event.target.closest('[data-delete]')) {
-      var post = state.posts.find(function (p) { return p.id === id; });
-      confirmDelete(post);
+    var post = state.posts.find(function (p) { return p.id === id; });
+
+    var menuBtn = event.target.closest('[data-menu]');
+    if (menuBtn) {
+      var menu = menuBtn.nextElementSibling;
+      var open = menu.hidden;
+      closeMenus(menu);
+      menu.hidden = !open;
+      menuBtn.setAttribute('aria-expanded', String(open));
       return;
     }
+
+    var actionBtn = event.target.closest('[data-action]');
+    if (actionBtn) {
+      closeMenus();
+      runAction(actionBtn.getAttribute('data-action'), post);
+      return;
+    }
+
+    if (event.target.closest('[data-stop]')) return;
     location.hash = '#/articol/' + id;
   });
+
+  async function runAction(action, post) {
+    if (!post) return;
+    if (action === 'delete') return confirmDelete(post);
+    if (action === 'copy') return copyText(publicUrl(post.slug));
+    if (action === 'duplicate') return duplicate(post);
+    if (action === 'archive') {
+      if (!confirm('Arhivezi articolul „' + post.title + '”?\n\nNu va mai apărea pe site, dar rămâne în secțiunea „Arhivate” și îl poți readuce oricând.')) return;
+      return setStatus(post, 'archived', 'Articolul a fost arhivat.');
+    }
+    if (action === 'restore') return setStatus(post, 'draft', 'Articolul a fost scos din arhivă și este acum ciornă.');
+    if (action === 'unpublish') {
+      if (!confirm('Retragi articolul „' + post.title + '” de pe site? Va deveni ciornă.')) return;
+      return setStatus(post, 'draft', 'Articolul a fost retras de pe site (acum este ciornă).');
+    }
+  }
+
+  async function setStatus(post, status, message) {
+    try {
+      var data = await api('/posts/' + post.id + '/status', { method: 'POST', body: { status: status } });
+      toast(message, 'success');
+      if (state.current && state.current.id === post.id) {
+        state.current = data.post;
+        updateChrome();
+      }
+      await loadPosts();
+    } catch (err) { handleError(err); }
+  }
+
+  async function duplicate(post) {
+    if (state.dirty && !confirm('Ai modificări nesalvate în articolul deschis. Le abandonezi?')) return;
+    try {
+      var data = await api('/posts/' + post.id + '/duplicate', { method: 'POST', body: {} });
+      state.dirty = false;
+      toast('Copia a fost creată ca ciornă. O poți modifica acum.', 'success');
+      await loadPosts();
+      location.hash = '#/articol/' + data.post.id;
+    } catch (err) { handleError(err); }
+  }
 
   async function confirmDelete(post) {
     if (!post) return;
@@ -361,7 +563,15 @@
     els.slug.value = post ? post.slug : '';
     els.excerpt.value = post && !post.excerptAuto ? post.excerpt : '';
     els.date.value = post && post.publishedAt ? toLocalInput(post.publishedAt) : '';
+    els.author.value = post ? (post.author && post.author.toLowerCase() !== 'admin' ? post.author : DEFAULT_AUTHOR) : (localStorage.getItem('vdvLastAuthor') || DEFAULT_AUTHOR);
+    els.featured.checked = Boolean(post && post.featured);
+    els.category.value = post ? post.category || '' : '';
+    els.tags.value = post && post.tags ? post.tags.join(', ') : '';
+    els.sourceName.value = post ? post.sourceName || '' : '';
+    els.sourceUrl.value = post ? post.sourceUrl || '' : '';
+    els.coverAlt.value = post ? post.coverAlt || '' : '';
     setCover(post ? post.coverImage : '', true);
+    renderTagPreview();
 
     if (state.quill) {
       state.quill.setContents(state.quill.clipboard.convert({ html: post ? post.content || '' : '' }), 'silent');
@@ -387,13 +597,54 @@
     els.stateChip.innerHTML = chip;
 
     var isPublished = state.current && state.current.status === 'published';
+    var isArchived = kind === 'archived';
     els.draftBtn.hidden = Boolean(isPublished);
-    els.publishBtn.textContent = isPublished ? 'Salvează modificările' : 'Publică';
+    els.draftBtn.textContent = isArchived ? 'Salvează (rămâne arhivat)' : 'Salvează ciorna';
+    els.publishBtn.textContent = isPublished ? 'Salvează modificările' : isArchived ? 'Publică din nou' : 'Publică';
     els.dangerZone.hidden = !state.current;
     els.unpublishBtn.hidden = !isPublished;
+    els.archiveBtn.hidden = isArchived;
+    els.restoreBtn.hidden = !isArchived;
     els.slugHint.textContent = state.current
       ? 'Atenție: dacă schimbi adresa, linkurile vechi duc automat la cea nouă.'
       : 'Se completează automat din titlu.';
+    updatePublicLink();
+    updateDates();
+  }
+
+  function updatePublicLink() {
+    var kind = postState(state.current);
+    var slug = (state.current && !state.dirty ? state.current.slug : '') || slugify(els.slug.value) || slugify(els.title.value);
+    var url = slug ? publicUrl(slug) : '';
+    var labels = {
+      published: 'Publicat la adresa',
+      scheduled: 'Va apărea la adresa',
+      archived: 'Arhivat — nu apare pe site. Adresa folosită:',
+      draft: 'Ciornă — adresa după publicare',
+      'new': 'Adresa după publicare'
+    };
+    els.publicLinkLabel.textContent = labels[kind];
+    els.publicLink.textContent = url ? url.replace(/^https?:\/\//, '') : '(se generează din titlu)';
+    if (url && kind === 'published') els.publicLink.href = url;
+    else els.publicLink.removeAttribute('href');
+    els.copyLinkBtn.hidden = !url || kind !== 'published';
+    els.openLinkBtn.hidden = !url || kind !== 'published';
+    if (url) els.openLinkBtn.href = url;
+  }
+
+  function updateDates() {
+    var p = state.current;
+    if (!p) { els.postDates.hidden = true; return; }
+    var parts = ['Creat pe ' + fmtDate(p.createdAt, true), 'Ultima modificare pe ' + fmtDate(p.updatedAt, true)];
+    if (p.status === 'archived' && p.archivedAt) parts.push('Arhivat pe ' + fmtDate(p.archivedAt, true));
+    els.postDates.innerHTML = parts.map(escapeHtml).join('<br>');
+    els.postDates.hidden = false;
+  }
+
+  function renderTagPreview() {
+    var tags = parseTags(els.tags.value);
+    els.tagPreview.innerHTML = tags.map(function (t) { return '<span class="tag">#' + escapeHtml(t) + '</span>'; }).join('');
+    els.tagPreview.hidden = !tags.length;
   }
 
   function markDirty() {
@@ -433,6 +684,16 @@
   });
   els.excerpt.addEventListener('input', function () { updateCounts(); markDirty(); });
   els.date.addEventListener('input', markDirty);
+  [els.author, els.category, els.sourceName, els.sourceUrl, els.coverAlt].forEach(function (input) {
+    input.addEventListener('input', markDirty);
+  });
+  els.featured.addEventListener('change', markDirty);
+  els.tags.addEventListener('input', function () { renderTagPreview(); markDirty(); });
+  els.slug.addEventListener('input', updatePublicLink);
+  els.title.addEventListener('input', updatePublicLink);
+  els.copyLinkBtn.addEventListener('click', function () {
+    if (state.current) copyText(publicUrl(state.current.slug));
+  });
   window.addEventListener('resize', autoGrow);
 
   /* Cover image */
@@ -443,6 +704,7 @@
     els.coverRemove.hidden = !state.cover;
     els.coverBox.classList.toggle('has-image', Boolean(state.cover));
     els.coverPick.textContent = state.cover ? 'Schimbă imaginea' : 'Alege imagine';
+    els.coverAltField.hidden = !state.cover;
     if (state.cover) els.coverPreview.src = state.cover;
     else els.coverPreview.removeAttribute('src');
     if (!silent) markDirty();
@@ -569,13 +831,20 @@
       slug: slugify(els.slug.value),
       excerpt: els.excerpt.value.trim(),
       coverImage: state.cover,
+      coverAlt: els.coverAlt.value.trim(),
       content: editorHtml(),
       status: status,
-      publishedAt: els.date.value ? new Date(els.date.value).toISOString() : ''
+      publishedAt: els.date.value ? new Date(els.date.value).toISOString() : '',
+      author: els.author.value.trim() || DEFAULT_AUTHOR,
+      featured: els.featured.checked,
+      category: els.category.value.trim(),
+      tags: parseTags(els.tags.value),
+      sourceName: els.sourceName.value.trim(),
+      sourceUrl: els.sourceUrl.value.trim()
     };
   }
 
-  async function save(status) {
+  async function save(status, message) {
     if (state.busy) return;
     if (!els.title.value.trim()) {
       toast('Adaugă un titlu articolului.', 'error');
@@ -596,6 +865,10 @@
       state.slugTouched = true;
       els.slug.value = post.slug;
       els.date.value = post.publishedAt ? toLocalInput(post.publishedAt) : '';
+      els.author.value = post.author;
+      els.sourceUrl.value = post.sourceUrl || '';
+      els.sourceName.value = post.sourceName || '';
+      try { localStorage.setItem('vdvLastAuthor', post.author); } catch (e) { /* private mode */ }
       state.dirty = false;
       updateChrome();
       if (wasNew) navigate('#/articol/' + post.id, true);
@@ -604,7 +877,8 @@
       var link = { href: '/blog/' + encodeURIComponent(post.slug), label: 'Vezi articolul' };
       if (kind === 'published') toast(status === 'published' && wasNew ? 'Articolul a fost publicat!' : 'Modificările au fost salvate și sunt live.', 'success', link);
       else if (kind === 'scheduled') toast('Articolul este programat pentru ' + fmtDate(post.publishedAt, true) + '.', 'success');
-      else toast('Ciorna a fost salvată.', 'success');
+      else if (kind === 'archived') toast(status === 'archived' && message ? message : 'Modificările au fost salvate (articolul rămâne arhivat).', 'success');
+      else toast(message || 'Ciorna a fost salvată.', 'success');
 
       loadPosts().catch(function () {});
     } catch (err) {
@@ -614,7 +888,12 @@
     }
   }
 
-  els.draftBtn.addEventListener('click', function () { save('draft'); });
+  function currentSaveStatus() {
+    if (!state.current) return 'draft';
+    return state.current.status === 'published' || state.current.status === 'archived' ? state.current.status : 'draft';
+  }
+
+  els.draftBtn.addEventListener('click', function () { save(postState(state.current) === 'archived' ? 'archived' : 'draft'); });
   els.publishBtn.addEventListener('click', function () {
     var willSchedule = els.date.value && new Date(els.date.value).getTime() > Date.now();
     if (!state.current || state.current.status !== 'published') {
@@ -626,8 +905,15 @@
     save('published');
   });
   els.unpublishBtn.addEventListener('click', function () {
-    if (confirm('Retragi articolul de pe site? Va deveni ciornă și nu va mai fi vizibil vizitatorilor.')) save('draft');
+    if (confirm('Retragi articolul de pe site? Va deveni ciornă și nu va mai fi vizibil vizitatorilor.')) save('draft', 'Articolul a fost retras de pe site (acum este ciornă).');
   });
+  els.archiveBtn.addEventListener('click', function () {
+    if (confirm('Arhivezi articolul?\n\nNu va mai apărea pe site, dar rămâne în secțiunea „Arhivate” și îl poți readuce oricând.')) save('archived', 'Articolul a fost arhivat.');
+  });
+  els.restoreBtn.addEventListener('click', function () {
+    save('draft', 'Articolul a fost scos din arhivă și este acum ciornă.');
+  });
+  els.duplicateBtn.addEventListener('click', function () { if (state.current) duplicate(state.current); });
   els.deleteBtn.addEventListener('click', function () { confirmDelete(state.current); });
 
   els.previewBtn.addEventListener('click', async function () {
@@ -661,7 +947,7 @@
   document.addEventListener('keydown', function (event) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' && app.getAttribute('data-view') === 'editor') {
       event.preventDefault();
-      save(state.current && state.current.status === 'published' ? 'published' : 'draft');
+      save(currentSaveStatus());
     }
   });
 

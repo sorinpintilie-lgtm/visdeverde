@@ -1,8 +1,9 @@
-// Public blog pages: /blog (list), /blog/<slug> (article), /blog/feed.xml (RSS).
+// Public blog pages: /blog (list), /blog/<slug> (article), /blog/feed.xml (RSS),
+// /blog/categorie/<slug> and /blog/eticheta/<slug> (filtered lists).
 // Pages are rendered on request from Netlify Blobs, so a newly published
 // article is live immediately without a redeploy.
 
-import { getPost, isPublic, listPublicPosts, readIndex } from "../lib/blog-core.mjs";
+import { featuredFirst, getPost, isPublic, listPublicPosts, readIndex, tagSlug } from "../lib/blog-core.mjs";
 import { renderArticle, renderFeed, renderList, renderNotFound } from "../lib/blog-render.mjs";
 
 const PAGE_SIZE = 9;
@@ -22,6 +23,33 @@ function html(body, status = 200) {
   });
 }
 
+function categoriesOf(posts) {
+  const map = new Map();
+  for (const p of posts) {
+    if (!p.category || !p.categorySlug) continue;
+    const entry = map.get(p.categorySlug) || { slug: p.categorySlug, name: p.category, count: 0 };
+    entry.count += 1;
+    map.set(p.categorySlug, entry);
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ro"));
+}
+
+function listPage(url, base, posts, categories, filter) {
+  const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+  const requested = Number.parseInt(url.searchParams.get("pagina") || "1", 10);
+  const page = Math.min(Math.max(Number.isFinite(requested) ? requested : 1, 1), totalPages);
+  const slice = posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  return html(renderList({ posts: slice, page, totalPages, origin: base, canonicalBase: base, categories, filter }));
+}
+
+function safeDecode(value) {
+  try {
+    return decodeURIComponent(value).toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
 export default async (req) => {
   const url = new URL(req.url);
   const base = siteBase(url.origin);
@@ -30,11 +58,21 @@ export default async (req) => {
   try {
     if (path === "/blog") {
       const posts = await listPublicPosts();
-      const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
-      const requested = Number.parseInt(url.searchParams.get("pagina") || "1", 10);
-      const page = Math.min(Math.max(Number.isFinite(requested) ? requested : 1, 1), totalPages);
-      const slice = posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-      return html(renderList({ posts: slice, page, totalPages, origin: base, canonicalBase: base }));
+      return listPage(url, base, featuredFirst(posts), categoriesOf(posts), null);
+    }
+
+    const filtered = path.match(/^\/blog\/(categorie|eticheta)\/([^/]+)$/);
+    if (filtered) {
+      const slug = safeDecode(filtered[2]);
+      const posts = await listPublicPosts();
+      const kind = filtered[1];
+      const matching = slug
+        ? posts.filter((p) => (kind === "categorie" ? p.categorySlug === slug : (p.tags || []).some((t) => tagSlug(t) === slug)))
+        : [];
+      if (!matching.length) return html(renderNotFound({ origin: base }), 404);
+      const label = kind === "categorie" ? matching[0].category : matching[0].tags.find((t) => tagSlug(t) === slug);
+      const filter = { kind, slug, label, path: `/blog/${kind}/${encodeURIComponent(slug)}` };
+      return listPage(url, base, featuredFirst(matching), categoriesOf(posts), filter);
     }
 
     if (path === "/blog/feed.xml") {
@@ -47,12 +85,8 @@ export default async (req) => {
     const match = path.match(/^\/blog\/([^/]+)$/);
     if (!match) return html(renderNotFound({ origin: base }), 404);
 
-    let slug;
-    try {
-      slug = decodeURIComponent(match[1]).toLowerCase();
-    } catch {
-      return html(renderNotFound({ origin: base }), 404);
-    }
+    const slug = safeDecode(match[1]);
+    if (!slug) return html(renderNotFound({ origin: base }), 404);
 
     const index = await readIndex();
     const now = Date.now();
@@ -69,7 +103,10 @@ export default async (req) => {
     const post = await getPost(item.id);
     if (!post || !isPublic(post, now)) return html(renderNotFound({ origin: base }), 404);
 
-    const related = (await listPublicPosts()).filter((p) => p.id !== post.id).slice(0, 3);
+    // Related: same category first, then the newest of the rest.
+    const others = (await listPublicPosts()).filter((p) => p.id !== post.id);
+    const sameCategory = post.categorySlug ? others.filter((p) => p.categorySlug === post.categorySlug) : [];
+    const related = [...sameCategory, ...others.filter((p) => !sameCategory.includes(p))].slice(0, 3);
     return html(renderArticle({ post, related, origin: base, canonicalBase: base }));
   } catch (error) {
     console.error("Blog render error:", error);

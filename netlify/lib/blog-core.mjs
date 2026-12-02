@@ -27,6 +27,15 @@ export function securityStore() {
   return getStore({ name: "blog-security", consistency: "strong" });
 }
 
+export const DEFAULT_AUTHOR = "Echipa Vis de Verde";
+export const POST_STATUSES = ["draft", "published", "archived"];
+
+// Older posts were saved with the admin login name as author.
+export function authorName(post) {
+  const name = String(post?.author || "").trim();
+  return name && name.toLowerCase() !== "admin" ? name : DEFAULT_AUTHOR;
+}
+
 export function summarize(post) {
   return {
     id: post.id,
@@ -35,11 +44,18 @@ export function summarize(post) {
     title: post.title,
     excerpt: post.excerpt,
     coverImage: post.coverImage || "",
+    coverAlt: post.coverAlt || "",
     status: post.status,
     publishedAt: post.publishedAt,
     createdAt: post.createdAt,
     updatedAt: post.updatedAt,
+    archivedAt: post.archivedAt || null,
     readingMinutes: post.readingMinutes || 1,
+    author: authorName(post),
+    category: post.category || "",
+    categorySlug: post.categorySlug || "",
+    tags: Array.isArray(post.tags) ? post.tags : [],
+    featured: Boolean(post.featured),
   };
 }
 
@@ -103,6 +119,15 @@ export async function listPublicPosts() {
   const index = await readIndex();
   const now = Date.now();
   return sortByDateDesc(index.filter((item) => isPublic(item, now)));
+}
+
+// Featured ("recomandat") posts first, then newest first.
+export function featuredFirst(items) {
+  return [...items].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+}
+
+export function tagSlug(tag) {
+  return slugify(tag);
 }
 
 /* ------------------------------------------------------------------ */

@@ -8,6 +8,8 @@
 //   GET    /api/blog/posts/:id
 //   PUT    /api/blog/posts/:id    update
 //   DELETE /api/blog/posts/:id
+//   POST   /api/blog/posts/:id/status     { status: "draft" | "archived" }
+//   POST   /api/blog/posts/:id/duplicate  copy as a new draft
 //   POST   /api/blog/upload       raw image body (image/jpeg|png|webp|gif)
 //   POST   /api/blog/preview      render an unsaved post as HTML
 //
@@ -16,7 +18,10 @@
 
 import crypto from "node:crypto";
 import {
+  DEFAULT_AUTHOR,
+  POST_STATUSES,
   adminConfigured,
+  authorName,
   checkCredentials,
   clearLoginFailures,
   clearSessionCookie,
@@ -92,27 +97,65 @@ async function login(req, context) {
   return json(200, { ok: true, user }, { "Set-Cookie": sessionCookie(user) });
 }
 
-function normalizePost(body, existing, index, author) {
-  const title = String(body.title || "").replace(/\s+/g, " ").trim().slice(0, 200);
+function cleanLine(value, max) {
+  return String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+function parseTags(value) {
+  const list = Array.isArray(value) ? value : String(value || "").split(",");
+  const seen = new Set();
+  const tags = [];
+  for (const raw of list) {
+    const name = cleanLine(raw, 40).replace(/^#+/, "").trim();
+    if (!name) continue;
+    const key = slugify(name);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    tags.push(name);
+    if (tags.length >= 10) break;
+  }
+  return tags;
+}
+
+function parseSourceUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  let url;
+  try {
+    url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    throw new HttpError(400, "Linkul sursei nu este valid.");
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") throw new HttpError(400, "Linkul sursei trebuie să înceapă cu https://");
+  return url.href.slice(0, 500);
+}
+
+function uniqueSlug(base, index, ownId) {
+  const taken = new Set(index.filter((item) => item.id !== ownId).flatMap((item) => [item.slug, ...(item.oldSlugs || [])]));
+  let slug = base;
+  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
+  return slug;
+}
+
+function normalizePost(body, existing, index) {
+  const title = cleanLine(body.title, 200);
   if (!title) throw new HttpError(400, "Titlul este obligatoriu.");
 
   const content = sanitizeContent(body.content);
-  const status = body.status === "published" ? "published" : "draft";
+  const status = POST_STATUSES.includes(body.status) ? body.status : "draft";
   if (status === "published" && !htmlToText(content) && !/<(img|iframe)\b/i.test(content)) {
     throw new HttpError(400, "Articolul nu are conținut. Scrie ceva înainte de a-l publica.");
   }
 
-  const taken = new Set(
-    index.filter((item) => item.id !== existing?.id).flatMap((item) => [item.slug, ...(item.oldSlugs || [])])
-  );
-  const baseSlug = slugify(body.slug || title);
-  let slug = baseSlug;
-  for (let n = 2; taken.has(slug); n++) slug = `${baseSlug}-${n}`;
+  const slug = uniqueSlug(slugify(body.slug || title), index, existing?.id);
 
   const coverImage = String(body.coverImage || "").trim();
   if (!isSafeImageUrl(coverImage)) throw new HttpError(400, "Imaginea de copertă nu este validă.");
 
-  const manualExcerpt = String(body.excerpt || "").replace(/\s+/g, " ").trim().slice(0, 320);
+  const manualExcerpt = cleanLine(body.excerpt, 320);
+  const category = cleanLine(body.category, 60);
+  const sourceName = cleanLine(body.sourceName, 120);
+  const sourceUrl = parseSourceUrl(body.sourceUrl);
 
   let publishedAt = existing?.publishedAt || null;
   if (body.publishedAt) {
@@ -136,12 +179,44 @@ function normalizePost(body, existing, index, author) {
     excerptAuto: !manualExcerpt,
     content,
     coverImage,
+    coverAlt: coverImage ? cleanLine(body.coverAlt, 160) : "",
     status,
     publishedAt,
     createdAt: existing?.createdAt || now,
     updatedAt: now,
+    archivedAt: status === "archived" ? existing?.archivedAt || now : null,
     readingMinutes: readingMinutes(content),
-    author: existing?.author || author,
+    author: cleanLine(body.author, 80) || (existing ? authorName(existing) : DEFAULT_AUTHOR),
+    category,
+    categorySlug: category ? slugify(category) : "",
+    tags: parseTags(body.tags),
+    featured: Boolean(body.featured),
+    sourceName: sourceName || (sourceUrl ? new URL(sourceUrl).hostname.replace(/^www\./, "") : ""),
+    sourceUrl,
+  };
+}
+
+function changeStatus(existing, next) {
+  if (next !== "draft" && next !== "archived") throw new HttpError(400, "Stare necunoscută.");
+  const now = new Date().toISOString();
+  return { ...existing, status: next, archivedAt: next === "archived" ? now : null, updatedAt: now };
+}
+
+function duplicatePost(existing, index) {
+  const now = new Date().toISOString();
+  const title = `${existing.title} (copie)`.slice(0, 200);
+  return {
+    ...existing,
+    id: crypto.randomUUID(),
+    title,
+    slug: uniqueSlug(slugify(title), index, null),
+    oldSlugs: [],
+    status: "draft",
+    publishedAt: null,
+    archivedAt: null,
+    featured: false,
+    createdAt: now,
+    updatedAt: now,
   };
 }
 
@@ -208,9 +283,24 @@ async function route(req, context) {
 
   if (path === "posts" && method === "POST") {
     const body = await readJson(req);
-    const post = normalizePost(body, null, await readIndex(), session.u);
+    const post = normalizePost(body, null, await readIndex());
     await savePost(post);
     return json(201, { post });
+  }
+
+  const action = path.match(/^posts\/([^/]+)\/(status|duplicate)$/);
+  if (action && method === "POST") {
+    const existing = isValidId(action[1]) ? await getPost(action[1]) : null;
+    if (!existing) throw new HttpError(404, "Articolul nu există (poate a fost șters).");
+    if (action[2] === "status") {
+      const { status } = await readJson(req);
+      const post = changeStatus(existing, status);
+      await savePost(post);
+      return json(200, { post });
+    }
+    const copy = duplicatePost(existing, await readIndex());
+    await savePost(copy);
+    return json(201, { post: copy });
   }
 
   const match = path.match(/^posts\/([^/]+)$/);
@@ -224,7 +314,7 @@ async function route(req, context) {
 
     if (method === "PUT") {
       const body = await readJson(req);
-      const post = normalizePost(body, existing, await readIndex(), session.u);
+      const post = normalizePost(body, existing, await readIndex());
       await savePost(post);
       return json(200, { post });
     }
@@ -241,7 +331,7 @@ async function route(req, context) {
     const body = await readJson(req);
     const existing = isValidId(body.id) ? await getPost(body.id) : null;
     const index = await readIndex();
-    const post = normalizePost({ ...body, status: "draft" }, existing, index, session.u);
+    const post = normalizePost({ ...body, status: "draft" }, existing, index);
     post.status = existing?.status || "draft";
     if (!post.publishedAt) post.publishedAt = new Date().toISOString();
     const html = renderArticle({ post, related: [], origin: url.origin, canonicalBase: url.origin, preview: true });

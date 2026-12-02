@@ -11,10 +11,18 @@ Website for Grădina educațională „Vis De Verde" – educational garden in C
 
 ## Blog
 
-- Public: `/blog` (list), `/blog/<slug>` (article), `/blog/feed.xml` (RSS)
+- Public: `/blog` (list), `/blog/<slug>` (article), `/blog/feed.xml` (RSS),
+  `/blog/categorie/<slug>` and `/blog/eticheta/<slug>` (filtered lists)
 - Admin: `/admin/` — log in, write articles in a visual editor, upload images,
-  save drafts, publish now or schedule for a future date, preview, unpublish, delete.
+  save drafts, publish now or schedule for a future date, preview, unpublish,
+  archive / restore, duplicate, delete.
+- Per article: author, publish date and time, category, tags, cover image and
+  its description, summary, URL, "featured" (shown first), and an optional
+  original source ("Publicat inițial în …" with a link).
+- Admin list: search (title, author, category, tags), filters (published,
+  scheduled, drafts, archived), sorting, public link with copy button.
 - Published articles go live immediately (pages are rendered on request).
+- Archived articles disappear from the site but stay in the admin.
 - Changing an article's URL keeps the old link working (301 redirect).
 
 How it works:

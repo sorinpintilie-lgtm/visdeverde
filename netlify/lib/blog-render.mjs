@@ -1,7 +1,7 @@
 // HTML templates for the public blog pages. Markup mirrors the static pages
 // (header, mobile menu, footer) so the blog looks like the rest of the site.
 
-import { escapeHtml } from "./blog-core.mjs";
+import { authorName, escapeHtml, tagSlug } from "./blog-core.mjs";
 
 const SITE_NAME = "Vis de Verde";
 const DEFAULT_HERO = "/images/hero-povestea.jpg";
@@ -108,7 +108,7 @@ function footer() {
   </footer>`;
 }
 
-function layout({ title, description, canonical, image, type = "website", body, origin, extraHead = "", robots = "" }) {
+function layout({ title, description, canonical, image, imageAlt = "", type = "website", body, origin, extraHead = "", robots = "" }) {
   const fullTitle = title ? `${title} — ${SITE_NAME}` : `Blog — ${SITE_NAME}`;
   const desc = description || DEFAULT_DESCRIPTION;
   const ogImage = absolute(origin, image || DEFAULT_HERO);
@@ -128,6 +128,7 @@ function layout({ title, description, canonical, image, type = "website", body, 
   <meta property="og:description" content="${escapeHtml(desc)}" />
   ${canonical ? `<meta property="og:url" content="${escapeHtml(canonical)}" />` : ""}
   <meta property="og:image" content="${escapeHtml(ogImage)}" />
+  ${imageAlt ? `<meta property="og:image:alt" content="${escapeHtml(imageAlt)}" />` : ""}
   <meta name="twitter:card" content="summary_large_image" />
   ${extraHead}
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -158,12 +159,21 @@ function hero({ eyebrow, title, image, small = false, meta = "" }) {
   </section>`;
 }
 
-function postMeta(post) {
+function postMeta(post, { author = false, reading = true } = {}) {
   const parts = [];
+  if (author) parts.push(`<span class="post-author">De ${escapeHtml(authorName(post))}</span>`);
   const date = formatDate(post.publishedAt);
   if (date) parts.push(`<time datetime="${escapeHtml(post.publishedAt)}">${date}</time>`);
-  parts.push(`<span>${post.readingMinutes || 1} min de citit</span>`);
+  if (reading) parts.push(`<span>${post.readingMinutes || 1} min de citit</span>`);
   return parts.join('<span class="dot" aria-hidden="true">•</span>');
+}
+
+function categoryHref(slug) {
+  return `/blog/categorie/${encodeURIComponent(slug)}`;
+}
+
+function tagHref(tag) {
+  return `/blog/eticheta/${encodeURIComponent(tagSlug(tag))}`;
 }
 
 function card(post, { featured = false } = {}) {
@@ -171,22 +181,46 @@ function card(post, { featured = false } = {}) {
   const cover = post.coverImage
     ? `<img src="${escapeHtml(post.coverImage)}" alt="" loading="lazy" />`
     : `<div class="post-card-placeholder" aria-hidden="true"><img src="/images/logo.png" alt="" /></div>`;
+  const category = post.category && post.categorySlug
+    ? `<a href="${categoryHref(post.categorySlug)}" class="post-card-category">${escapeHtml(post.category)}</a>`
+    : "";
   return `
       <article class="post-card${featured ? " post-card--featured" : ""}">
-        <a href="${href}" class="post-card-media" tabindex="-1" aria-hidden="true">${cover}</a>
+        <a href="${href}" class="post-card-media" tabindex="-1" aria-hidden="true">${cover}${post.featured ? '<span class="post-card-pin">Recomandat</span>' : ""}</a>
         <div class="post-card-body">
-          <div class="post-meta">${postMeta(post)}</div>
+          ${category}
           <h2 class="post-card-title"><a href="${href}">${escapeHtml(post.title)}</a></h2>
+          <div class="post-meta">${postMeta(post, { author: true, reading: false })}</div>
           ${post.excerpt ? `<p class="post-card-excerpt">${escapeHtml(post.excerpt)}</p>` : ""}
           <a href="${href}" class="post-card-link">Citește articolul <span aria-hidden="true">→</span></a>
         </div>
       </article>`;
 }
 
-export function renderList({ posts, page, totalPages, origin, canonicalBase }) {
+function categoryNav(categories, activeSlug) {
+  if (!categories || !categories.length) return "";
+  const chip = (href, label, active, count) =>
+    `<a href="${href}" class="blog-chip${active ? " is-active" : ""}"${active ? ' aria-current="page"' : ""}>${escapeHtml(label)}${count != null ? ` <span>${count}</span>` : ""}</a>`;
+  return `
+      <nav class="blog-chips" aria-label="Categorii">
+        ${chip("/blog", "Toate", !activeSlug)}
+        ${categories.map((c) => chip(categoryHref(c.slug), c.name, c.slug === activeSlug, c.count)).join("")}
+      </nav>`;
+}
+
+export function renderList({ posts, page, totalPages, origin, canonicalBase, categories = [], filter = null }) {
   const isFirst = page === 1;
+  const basePath = filter ? filter.path : "/blog";
   let grid;
-  if (!posts.length) {
+  if (!posts.length && filter) {
+    grid = `
+      <div class="blog-empty">
+        <img src="/images/plant.png" alt="" />
+        <h2>Niciun articol aici încă</h2>
+        <p>Nu am publicat încă articole în această secțiune. Între timp, poți citi celelalte articole din blog.</p>
+        <a href="/blog" class="btn btn-green">Vezi toate articolele</a>
+      </div>`;
+  } else if (!posts.length) {
     grid = `
       <div class="blog-empty">
         <img src="/images/plant.png" alt="" />
@@ -198,14 +232,14 @@ export function renderList({ posts, page, totalPages, origin, canonicalBase }) {
     const [first, ...rest] = posts;
     grid = `
       <div class="post-grid">
-        ${isFirst ? card(first, { featured: true }) : card(first)}
+        ${isFirst && !filter ? card(first, { featured: true }) : card(first)}
         ${rest.map((p) => card(p)).join("")}
       </div>`;
   }
 
   let pagination = "";
   if (totalPages > 1) {
-    const link = (n) => (n === 1 ? "/blog" : `/blog?pagina=${n}`);
+    const link = (n) => (n === 1 ? basePath : `${basePath}?pagina=${n}`);
     pagination = `
       <nav class="blog-pagination" aria-label="Paginare articole">
         ${page > 1 ? `<a href="${link(page - 1)}" class="btn btn-ghost">← Mai noi</a>` : "<span></span>"}
@@ -214,26 +248,61 @@ export function renderList({ posts, page, totalPages, origin, canonicalBase }) {
       </nav>`;
   }
 
+  const intro = filter
+    ? `<p>${filter.kind === "categorie" ? "Articole din categoria" : "Articole cu eticheta"} <strong>${escapeHtml(filter.label)}</strong>.</p>`
+    : "<p>Povești, noutăți și idei din grădina educațională „Vis de Verde” — despre natură, copii și grădinărit sănătos.</p>";
+
   const body = `
-  ${hero({ eyebrow: "Jurnalul grădinii", title: "Blog" })}
+  ${hero({
+    eyebrow: filter ? `<a href="/blog" class="hero-back">← Blog</a>` : "Jurnalul grădinii",
+    title: filter ? (filter.kind === "eticheta" ? `#${filter.label}` : filter.label) : "Blog",
+  })}
 
   <section class="blog-section">
     <div class="container">
       <div class="blog-intro">
-        <p>Povești, noutăți și idei din grădina educațională „Vis de Verde” — despre natură, copii și grădinărit sănătos.</p>
+        ${intro}
       </div>
+      ${categoryNav(categories, filter && filter.kind === "categorie" ? filter.slug : "")}
       ${grid}
       ${pagination}
     </div>
   </section>`;
 
+  const pageTitle = filter ? (filter.kind === "eticheta" ? `#${filter.label}` : filter.label) : "Blog";
   return layout({
-    title: page > 1 ? `Blog — pagina ${page}` : "Blog",
-    canonical: page > 1 ? `${canonicalBase}/blog?pagina=${page}` : `${canonicalBase}/blog`,
+    title: page > 1 ? `${pageTitle} — pagina ${page}` : pageTitle,
+    description: filter ? `Articole despre ${filter.label} de pe blogul grădinii educaționale „Vis de Verde”.` : "",
+    canonical: page > 1 ? `${canonicalBase}${basePath}?pagina=${page}` : `${canonicalBase}${basePath}`,
     origin,
     body,
     extraHead: `<link rel="alternate" type="application/rss+xml" title="Vis de Verde — Blog" href="/blog/feed.xml" />`,
   });
+}
+
+function articleDetails(post) {
+  const rows = [];
+  if (post.category && post.categorySlug) {
+    rows.push(`<div class="article-detail"><span>Categorie</span><a href="${categoryHref(post.categorySlug)}" class="blog-chip blog-chip--sm">${escapeHtml(post.category)}</a></div>`);
+  }
+  if (post.tags && post.tags.length) {
+    rows.push(`<div class="article-detail"><span>Etichete</span><div class="article-tags">${post.tags
+      .map((t) => `<a href="${tagHref(t)}" class="blog-chip blog-chip--sm">#${escapeHtml(t)}</a>`)
+      .join("")}</div></div>`);
+  }
+  if (post.sourceName || post.sourceUrl) {
+    const label = escapeHtml(post.sourceName || post.sourceUrl);
+    const source = post.sourceUrl
+      ? `<a href="${escapeHtml(post.sourceUrl)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`
+      : `<strong>${label}</strong>`;
+    rows.push(`<div class="article-detail"><span>Publicat inițial în</span>${source}</div>`);
+  }
+  const published = Date.parse(post.publishedAt);
+  const updated = Date.parse(post.updatedAt);
+  if (published && updated && updated - published > 24 * 60 * 60 * 1000) {
+    rows.push(`<div class="article-detail"><span>Actualizat</span><time datetime="${escapeHtml(post.updatedAt)}">${formatDate(post.updatedAt)}</time></div>`);
+  }
+  return rows.length ? `<div class="article-details">${rows.join("")}</div>` : "";
 }
 
 export function renderArticle({ post, related = [], origin, canonicalBase, preview = false }) {
@@ -267,7 +336,7 @@ export function renderArticle({ post, related = [], origin, canonicalBase, previ
     title: post.title,
     image: post.coverImage,
     small: true,
-    meta: `<div class="post-meta post-meta--hero">${postMeta(post)}</div>`,
+    meta: `<div class="post-meta post-meta--hero">${postMeta(post, { author: true })}</div>`,
   })}
 
   <section class="article-section">
@@ -277,6 +346,7 @@ export function renderArticle({ post, related = [], origin, canonicalBase, previ
         <div class="article-content">
           ${post.content || ""}
         </div>
+        ${articleDetails(post)}
 
         <div class="article-footer">
           <a href="/blog" class="back-link">← Toate articolele</a>
@@ -300,7 +370,9 @@ export function renderArticle({ post, related = [], origin, canonicalBase, previ
     dateModified: post.updatedAt || post.publishedAt,
     image: post.coverImage ? [absolute(origin, post.coverImage)] : undefined,
     mainEntityOfPage: canonical,
-    author: { "@type": "Organization", name: SITE_NAME },
+    author: { "@type": authorName(post) === "Echipa Vis de Verde" ? "Organization" : "Person", name: authorName(post) },
+    articleSection: post.category || undefined,
+    keywords: post.tags && post.tags.length ? post.tags.join(", ") : undefined,
     publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: `${origin}/images/logo.png` } },
   };
 
@@ -309,6 +381,7 @@ export function renderArticle({ post, related = [], origin, canonicalBase, previ
     description: post.excerpt,
     canonical,
     image: post.coverImage,
+    imageAlt: post.coverAlt || "",
     type: "article",
     origin,
     body,
@@ -350,7 +423,8 @@ export function renderFeed({ posts, canonicalBase }) {
       <link>${xmlEscape(url)}</link>
       <guid isPermaLink="true">${xmlEscape(url)}</guid>
       <pubDate>${new Date(p.publishedAt).toUTCString()}</pubDate>
-      <description>${xmlEscape(p.excerpt || "")}</description>
+      <description>${xmlEscape(p.excerpt || "")}</description>${p.category ? `
+      <category>${xmlEscape(p.category)}</category>` : ""}
     </item>`;
     })
     .join("");
