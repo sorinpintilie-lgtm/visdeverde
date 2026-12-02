@@ -1,8 +1,14 @@
 {
   "scripts": {
-    "build": "echo \"Static site\""
+    "build": "echo \"Static site\"",
+    "vendor:sanitize": "esbuild node_modules/sanitize-html/index.js --bundle --platform=node --format=cjs --target=node18 --minify --legal-comments=eof --outfile=netlify/lib/vendor/sanitize-html.cjs"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
     "@sendgrid/mail": "^8.1.6"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "sanitize-html": "^2.18.2"
   }
 }

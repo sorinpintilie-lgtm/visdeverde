@@ -6,30 +6,69 @@ Website for Grădina educațională „Vis De Verde" – educational garden in C
 
 - Static multi-page HTML/CSS/JS site
 - Netlify Functions for contact form (SendGrid email)
+- Blog with an admin panel, stored in Netlify Blobs (no database, no rebuild needed)
 - Deployed on Netlify
+
+## Blog
+
+- Public: `/blog` (list), `/blog/<slug>` (article), `/blog/feed.xml` (RSS)
+- Admin: `/admin/` — log in, write articles in a visual editor, upload images,
+  save drafts, publish now or schedule for a future date, preview, unpublish, delete.
+- Published articles go live immediately (pages are rendered on request).
+- Changing an article's URL keeps the old link working (301 redirect).
+
+How it works:
+
+- `netlify/functions/blog.mjs` renders the public pages
+- `netlify/functions/blog-api.mjs` is the admin API (login, posts, uploads, preview)
+- `netlify/functions/blog-media.mjs` serves uploaded images from `/blog-media/...`
+- `netlify/lib/blog-core.mjs` storage, slugs, HTML sanitising, sessions
+- `netlify/lib/blog-render.mjs` page templates (same header/footer as the static pages)
+- `netlify/lib/vendor/sanitize-html.cjs` pre-bundled sanitizer — regenerate with
+  `npm run vendor:sanitize` after updating the `sanitize-html` dev dependency
+- `admin/` the admin panel (static HTML + JS, editor: Quill 2 from jsDelivr)
+- `blog.css` styles for the blog pages
+
+Data lives in the site's Netlify Blobs stores `blog-posts`, `blog-media` and
+`blog-security` (login rate limiting).
 
 ## Local development
 
 1. `npm install`
-2. For functions: `netlify dev` (requires Netlify CLI)
+2. `netlify dev` (requires Netlify CLI) — functions and a local Blobs sandbox
+   at http://localhost:8888 (local posts never touch the live site)
 3. Or just open `index.html` in browser for static parts
 
-## Environment variables (for contact form)
+## Environment variables
 
-Set in Netlify dashboard (or `.env` locally, ignored by git):
+Set in Netlify dashboard → Site configuration → Environment variables
+(or `.env` locally, ignored by git):
+
+Contact form:
 
 - `SENDGRID_API_KEY`
 - `CONTACT_TO_EMAIL`
 - `SENDGRID_FROM_EMAIL`
 
+Blog admin:
+
+- `BLOG_ADMIN_USER` — admin username (default `admin`)
+- `BLOG_ADMIN_PASSWORD` — admin password, at least 8 characters
+- `BLOG_SESSION_SECRET` — long random string used to sign login sessions
+
+To change the admin password, update `BLOG_ADMIN_PASSWORD` in Netlify and
+trigger a redeploy (Deploys → Trigger deploy). This also logs out every session.
+
 ## Deployment
 
-Connect the repo to Netlify. It will auto-deploy on push to `main`.
+The Netlify site `visdeverde` (https://visdeverde.ro) auto-deploys on push to `master`.
 
 ## Structure
 
 - `*.html` - pages
 - `netlify/functions/contact.js` - serverless contact handler
+- `netlify/functions/blog*.mjs`, `netlify/lib/` - blog (see above)
+- `admin/` - blog admin panel
 - `images/` - assets
 - `mobile-fixes.*` - responsive and form JS/CSS shared
 

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Administrare blog — Vis de Verde</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="/images/logo.png" type="image/png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <div id="app" data-view="loading">
+
+    <!-- Loading -->
+    <div class="view view-loading" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <span class="sr-only">Se încarcă…</span>
+    </div>
+
+    <!-- Login -->
+    <section class="view view-login">
+      <form id="loginForm" class="login-card" novalidate>
+        <img src="/images/logo.png" alt="Vis de Verde" class="login-logo" />
+        <h1>Administrare blog</h1>
+        <p class="login-sub">Autentifică-te pentru a scrie și publica articole pe site.</p>
+
+        <label class="field">
+          <span>Utilizator</span>
+          <input type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+        </label>
+        <label class="field">
+          <span>Parolă</span>
+          <input type="password" name="password" autocomplete="current-password" required />
+        </label>
+
+        <p class="form-error" id="loginError" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-green btn-block">Intră în cont</button>
+        <a href="/" class="login-back">← Înapoi la site</a>
+      </form>
+    </section>
+
+    <!-- App -->
+    <div class="view view-app">
+      <header class="admin-bar">
+        <div class="admin-bar-inner">
+          <a href="#/" class="admin-brand">
+            <img src="/images/logo.png" alt="" />
+            <span>Blog <small>administrare</small></span>
+          </a>
+          <nav class="admin-bar-links">
+            <a href="/blog" target="_blank" rel="noopener" class="bar-link">Vezi blogul ↗</a>
+            <span class="bar-user" id="barUser"></span>
+            <button type="button" class="bar-link" id="logoutBtn">Ieșire</button>
+          </nav>
+        </div>
+      </header>
+
+      <main class="admin-main">
+
+        <!-- Post list -->
+        <section class="panel panel-list">
+          <div class="panel-head">
+            <div>
+              <h1>Articole</h1>
+              <p class="panel-sub">Scrie, editează și publică articolele de pe blogul Vis de Verde.</p>
+            </div>
+            <a href="#/nou" class="btn btn-green">+ Articol nou</a>
+          </div>
+
+          <div class="filters" role="tablist" aria-label="Filtrează articolele">
+            <button type="button" class="filter is-active" data-filter="all" role="tab">Toate <span data-count="all">0</span></button>
+            <button type="button" class="filter" data-filter="published" role="tab">Publicate <span data-count="published">0</span></button>
+            <button type="button" class="filter" data-filter="draft" role="tab">Ciorne <span data-count="draft">0</span></button>
+          </div>
+
+          <div id="postList" class="post-list"></div>
+        </section>
+
+        <!-- Editor -->
+        <section class="panel panel-editor">
+          <div class="editor-top">
+            <a href="#/" class="back-btn" id="backToList">← Articole</a>
+            <span class="state-chip" id="stateChip"></span>
+            <div class="editor-actions">
+              <button type="button" class="btn btn-ghost" id="previewBtn">Previzualizează</button>
+              <button type="button" class="btn btn-ghost" id="draftBtn">Salvează ciorna</button>
+              <button type="button" class="btn btn-green" id="publishBtn">Publică</button>
+            </div>
+          </div>
+
+          <div class="editor-grid">
+            <div class="editor-main">
+              <textarea id="titleInput" class="title-input" rows="1" maxlength="200" placeholder="Titlul articolului"></textarea>
+              <div class="editor-card">
+                <div id="editor"></div>
+              </div>
+              <p class="editor-hint">Sfat: poți trage imagini direct în text sau le poți lipi (Ctrl+V). Salvează rapid cu Ctrl+S.</p>
+            </div>
+
+            <aside class="editor-side">
+              <div class="side-card">
+                <h3>Imagine de copertă</h3>
+                <div class="cover" id="coverBox">
+                  <img id="coverPreview" alt="" hidden />
+                  <div class="cover-empty" id="coverEmpty">
+                    <span>Apare în lista de articole, în partea de sus a articolului și când este distribuit pe Facebook.</span>
+                  </div>
+                </div>
+                <div class="cover-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" id="coverPick">Alege imagine</button>
+                  <button type="button" class="btn-text danger" id="coverRemove" hidden>Elimină</button>
+                </div>
+                <input type="file" id="coverFile" accept="image/*" hidden />
+              </div>
+
+              <div class="side-card">
+                <h3>Rezumat <small>(opțional)</small></h3>
+                <textarea id="excerptInput" rows="4" maxlength="320" placeholder="Una-două fraze despre ce este articolul. Dacă lași gol, folosim începutul textului."></textarea>
+                <div class="char-count"><span id="excerptCount">0</span>/320</div>
+              </div>
+
+              <div class="side-card">
+                <h3>Adresa articolului</h3>
+                <div class="slug-field">
+                  <span>/blog/</span>
+                  <input type="text" id="slugInput" maxlength="80" spellcheck="false" placeholder="se-genereaza-din-titlu" />
+                </div>
+                <p class="side-hint" id="slugHint">Se completează automat din titlu.</p>
+              </div>
+
+              <div class="side-card">
+                <h3>Data publicării</h3>
+                <input type="datetime-local" id="dateInput" />
+                <p class="side-hint">Lasă gol pentru momentul publicării. Alege o dată viitoare ca să programezi articolul.</p>
+              </div>
+
+              <div class="side-card side-card--danger" id="dangerZone" hidden>
+                <button type="button" class="btn-text" id="unpublishBtn" hidden>Retrage publicarea (devine ciornă)</button>
+                <button type="button" class="btn-text danger" id="deleteBtn">Șterge articolul</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

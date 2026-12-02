@@ -105,6 +105,7 @@
 .site-header.menu-open .mobile-menu a:nth-child(7) { animation-delay: 0.4s; }
 .site-header.menu-open .mobile-menu a:nth-child(8) { animation-delay: 0.45s; }
 .site-header.menu-open .mobile-menu a:nth-child(9) { animation-delay: 0.5s; }
+.site-header.menu-open .mobile-menu a:nth-child(10) { animation-delay: 0.55s; }
 
 @keyframes slideIn {
   to {
