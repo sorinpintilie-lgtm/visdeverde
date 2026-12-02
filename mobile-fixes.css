@@ -159,7 +159,7 @@
   }
 
   .container {
-    width: min(1240px, calc(100% - 24px)) !important;
+    width: min(1240px, calc(100% - 40px)) !important;
   }
 
   .header-inner {
@@ -239,7 +239,6 @@
   .info-grid,
   .tariff-grid,
   .footer-grid,
-  .gallery-grid,
   .impact-grid,
   .values-grid,
   .principles-list,
@@ -315,6 +314,9 @@
     max-height: none !important;
     height: auto !important;
   }
+
+  /* keep bullets visible (display:block above would hide list markers) */
+  li { display: list-item !important; }
 
   .split-copy p,
   .goal-body p,
@@ -534,4 +536,208 @@ body:not(.animations-ready) .reveal-on-scroll {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ================================================================== */
+/* Visual polish layer — shared by every page (loaded after page CSS)  */
+/* ================================================================== */
+
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+::selection { background: rgba(115, 182, 61, 0.28); }
+
+/* Form controls and buttons use the site font (buttons fell back to Arial) */
+button, input, select, textarea { font-family: inherit; }
+
+/* Nicer line breaks: no lonely last words in titles */
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+
+/* Header gets a soft shadow once the page scrolls (class set in mobile-fixes.js) */
+.site-header { transition: box-shadow 0.3s ease, background-color 0.3s ease; }
+.site-header.is-scrolled { box-shadow: 0 8px 28px rgba(32, 56, 18, 0.09); }
+.menu-toggle { transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease; }
+.menu-toggle:hover { border-color: rgba(79, 127, 40, 0.45); background: #f6faf1; }
+.cta-phone { transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
+.cta-phone:hover { border-color: rgba(79, 127, 40, 0.45); background: #f6faf1; }
+
+/* Buttons: depth, hover and press feedback */
+.btn { transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease; -webkit-tap-highlight-color: transparent; }
+.btn:active { transform: translateY(1px) scale(0.985); }
+.btn-green { box-shadow: 0 10px 24px rgba(79, 127, 40, 0.24); }
+.btn-green:hover { box-shadow: 0 14px 30px rgba(79, 127, 40, 0.32); }
+.btn-ghost:hover, .btn-outline:hover { transform: translateY(-1px); }
+
+/* Visible keyboard focus everywhere */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(115, 182, 61, 0.65);
+  outline-offset: 3px;
+}
+
+/* Forms */
+.form-group input, .form-group textarea, .gallery-select {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background-color: #fff;
+}
+.form-group input:focus, .form-group textarea:focus, .gallery-select:focus {
+  outline: none;
+  border-color: var(--green, #73b63d);
+  box-shadow: 0 0 0 4px rgba(115, 182, 61, 0.16);
+}
+.form-group label { color: #2b3a22; }
+
+/* List markers in brand green */
+main li::marker, section li::marker { color: var(--green, #73b63d); }
+.resource-list li::marker { color: rgba(255,255,255,0.75); }
+
+/* Check-mark lists in the activity cards (index + activități) */
+.activity-intro-content ul,
+.intro-banner ul,
+.tariff-card ul {
+  list-style: none;
+  padding-left: 0 !important;
+}
+.activity-intro-content li,
+.intro-banner li,
+.tariff-card li {
+  position: relative;
+  padding-left: 30px;
+  margin-bottom: 10px;
+}
+.activity-intro-content li::before,
+.intro-banner li::before,
+.tariff-card li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.32em;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--green, #73b63d) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.6' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+.tariff-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.tariff-card:hover { transform: translateY(-3px); }
+
+/* Back links: bigger tap area */
+.back-link { padding: 8px 0; }
+
+/* Footer */
+.footer a { transition: color 0.2s ease; }
+.footer .footer-phones a { display: inline !important; margin: 0 !important; padding: 4px 0 !important; white-space: nowrap; }
+.footer a:hover { color: var(--green-soft, #8fcb58) !important; }
+
+/* Gallery tiles */
+.gallery-item { -webkit-tap-highlight-color: transparent; }
+
+/* ---------------------------- Tablet + phone ---------------------------- */
+@media (max-width: 980px) {
+  /* Photo-backed text blocks: darken so white text stays readable full-width */
+  .activity-intro-banner,
+  .intro-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .activity-intro-banner::before,
+  .intro-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(24, 44, 12, 0.5), rgba(24, 44, 12, 0.62));
+  }
+
+  /* Footer: link groups side by side instead of one long column */
+  .footer-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 30px 20px !important;
+    text-align: left !important;
+  }
+  .footer-grid > .footer-brand,
+  .footer-grid > div:last-child { grid-column: 1 / -1; }
+  .footer-grid h4 { margin-bottom: 10px !important; font-size: 0.95rem !important; letter-spacing: 0.04em; }
+  .footer-grid a { padding: 7px 0; margin: 0 !important; }
+  .footer-logo { width: 92px !important; margin-left: 0 !important; margin-right: 0 !important; }
+  .footer-bottom { text-align: left; }
+
+  /* Gallery: tablet grid */
+  .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; }
+}
+
+/* --------------------------------- Phone -------------------------------- */
+@media (max-width: 640px) {
+  section, .page-content { scroll-margin-top: 80px; }
+
+  /* Hero: full-width stacked buttons, calmer eyebrow */
+  .hero-actions { flex-direction: column !important; align-items: stretch !important; gap: 12px !important; width: 100%; }
+  .hero-actions .btn { width: 100%; }
+  .hero .eyebrow, .page-hero .eyebrow { font-size: 11px !important; letter-spacing: 0.12em !important; line-height: 1.5; }
+  .page-hero .line, .hero .hero-line { margin-top: 14px !important; margin-bottom: 14px !important; }
+
+  /* Buttons: comfortable, consistent height */
+  .btn { padding: 15px 22px; }
+
+  /* Content cards: a little more inner room */
+  .tariff-card h3 { font-size: 1.2rem !important; }
+
+  /* Activity banners: tighter padding so text uses the width */
+  .activity-intro-banner, .intro-banner { padding: 30px 22px !important; min-height: 0 !important; border-radius: 18px !important; }
+  .activity-intro-content { margin-right: 0 !important; }
+  .activity-intro-content h3, .intro-banner h3 { font-size: 1.55rem !important; line-height: 1.2; }
+
+  /* Homepage benefit tiles: 2-column grid of compact cards */
+  #benefitsSlider.benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+  #benefitsSlider .benefit-card { padding: 20px 12px !important; display: flex; align-items: center; justify-content: center; }
+  #benefitsSlider .benefit-top { flex-direction: column; text-align: center; gap: 12px; margin-bottom: 0; }
+  #benefitsSlider .benefit-card h3 { font-size: 0.82rem !important; line-height: 1.3; letter-spacing: 0.02em; hyphens: auto; }
+  #benefitsSlider .benefit-icon { width: 50px; height: 50px; flex-basis: 50px; }
+
+  /* Gallery: 2 square tiles per row and swipeable category chips */
+  .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .gallery-item { border-radius: 12px !important; box-shadow: none !important; }
+  .gallery-item img { aspect-ratio: 1 / 1 !important; }
+  .gallery-item:hover { transform: none !important; }
+  .gallery-filters {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    overflow-x: auto;
+    gap: 8px !important;
+    margin: 0 -20px 22px !important;
+    padding: 2px 20px 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .gallery-filters::-webkit-scrollbar { display: none; }
+  .gallery-filter { flex: 0 0 auto; padding: 10px 16px !important; font-size: 12.5px !important; border-radius: 999px !important; white-space: nowrap; }
+  .gallery-filters-mobile { display: none !important; }
+
+  /* Inputs at 16px so iPhones don't zoom in when typing */
+  input, select, textarea { font-size: 16px !important; }
+  .contact-card button[type="submit"] { width: 100%; }
+
+  /* Footer details */
+  .footer-grid { gap: 26px 16px !important; }
+  .footer p, .footer span, .footer-grid a { font-size: 14.5px !important; line-height: 1.5 !important; }
+}
+
+@media (max-width: 420px) {
+  /* Keep the call button on small phones, as a round icon */
+  .cta-phone {
+    display: inline-flex !important;
+    width: 44px;
+    height: 44px;
+    padding: 0 !important;
+    justify-content: center;
+    border-radius: 999px !important;
+    font-size: 0 !important;
+  }
+  .cta-phone span { display: none; }
+  .cta-phone svg { width: 20px !important; height: 20px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .tariff-card, .site-header { transition: none !important; }
+  .btn:active { transform: none; }
 }

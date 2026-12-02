@@ -68,7 +68,7 @@ h1, h2, h3 { margin: 0; line-height: 1.12; }
 .blog-hero--article .page-hero-content { padding: 64px 0 56px; max-width: 920px; }
 .blog-hero--article h1 { font-size: clamp(2rem, 4.6vw, 3.6rem); text-transform: none; letter-spacing: -0.01em; text-wrap: balance; }
 .blog-hero--article .line { margin: 18px 0 16px; }
-.hero-back { color: #eaf8da; }
+.hero-back { color: #eaf8da; display: inline-block; padding: 12px 12px 12px 0; margin: -12px 0; }
 .hero-back:hover { color: #fff; }
 
 /* Meta line */
@@ -104,7 +104,7 @@ h1, h2, h3 { margin: 0; line-height: 1.12; }
 .post-card-title { font-size: 1.3rem; font-weight: 800; line-height: 1.25; color: var(--text); }
 .post-card-title a:hover { color: var(--green-dark); }
 .post-card-excerpt { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
-.post-card-link { margin-top: auto; padding-top: 6px; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--green-dark); }
+.post-card-link { align-self: flex-start; margin-top: auto; padding: 14px 0 6px; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--green-dark); }
 .post-card-link:hover { color: var(--green); }
 
 .post-card--featured { grid-column: 1 / -1; flex-direction: row; }

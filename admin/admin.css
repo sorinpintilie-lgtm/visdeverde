@@ -94,7 +94,8 @@ textarea { resize: vertical; line-height: 1.55; }
 .admin-brand img { width: 54px; }
 .admin-brand small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); line-height: 1; }
 .admin-bar-links { display: flex; align-items: center; gap: 20px; font-size: 14px; }
-.bar-link { background: none; border: 0; padding: 0; cursor: pointer; font-weight: 700; color: var(--green-deep); }
+.admin-bar-links > a { padding: 12px 0; margin: -12px 0; }
+.bar-link { background: none; border: 0; padding: 12px 4px; margin: -12px -4px; cursor: pointer; font-weight: 700; color: var(--green-deep); }
 .bar-link:hover { color: var(--green); }
 .bar-user { color: var(--muted); font-weight: 600; padding-left: 20px; border-left: 1px solid var(--line); }
 
@@ -256,6 +257,7 @@ textarea { resize: vertical; line-height: 1.55; }
   .panel-head h1 { font-size: 1.6rem; }
   .post-row { grid-template-columns: 76px 1fr; gap: 14px; padding: 12px; }
   .post-thumb { width: 76px; }
+  .post-info h2 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
   .post-actions { grid-column: 1 / -1; justify-content: flex-end; }
   .editor-top { margin-top: -24px; gap: 10px; }
   .editor-actions { width: 100%; margin-left: 0; }
